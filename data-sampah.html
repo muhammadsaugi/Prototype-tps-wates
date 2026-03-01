@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Sampah - TPS Kelurahan Wates</title>
+  <link rel="stylesheet" href="assets/css/user.css">
+</head>
+<body>
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="nav-brand"><div class="nav-brand-icon">♻️</div><div class="nav-brand-text"><div class="name">TPS Kel. Wates</div><div class="sub">Kota Mojokerto</div></div></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Beranda</a></li><li><a href="profil.html">Profil TPS</a></li>
+      <li><a href="data-sampah.html" class="active">Data Sampah</a></li>
+      <li><a href="data-bank-sampah.html">Bank Sampah</a></li><li><a href="galeri.html">Galeri</a></li>
+      <li><a href="admin.html" class="nav-cta">⚙️ Admin</a></li>
+    </ul>
+    <button class="nav-hamburger" onclick="document.getElementById('mm').classList.toggle('open')">☰</button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mm">
+  <a href="index.html">🏠 Beranda</a><a href="profil.html">🏢 Profil TPS</a><a href="data-sampah.html">📊 Data Sampah</a><a href="data-bank-sampah.html">🏦 Bank Sampah</a><a href="galeri.html">🖼️ Galeri</a><a href="admin.html" style="color:var(--green-500);font-weight:700">⚙️ Admin</a>
+</div>
+
+<main>
+  <div class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Beranda</a><span>›</span><span style="color:rgba(255,255,255,0.8)">Data Sampah</span></div>
+      <h1>Data Sampah TPS Wates</h1>
+      <p>Informasi transparan tentang pengelolaan sampah di TPS Kelurahan Wates</p>
+    </div>
+  </div>
+
+  <section class="section-sm">
+    <div class="container">
+      <!-- Summary Cards -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:40px" id="summary-grid">
+        <div style="background:#fff;border:1px solid var(--border);border-radius:16px;padding:24px;text-align:center;border-top:4px solid var(--green-500)">
+          <div style="font-size:32px;margin-bottom:8px">🚛</div>
+          <div style="font-family:var(--font-display);font-size:26px;font-weight:800;color:var(--green-500)" id="s-masuk">-</div>
+          <div style="font-size:13px;color:var(--text-muted);margin-top:4px">Total Sampah Masuk (kg)</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:16px;padding:24px;text-align:center;border-top:4px solid #3B82F6">
+          <div style="font-size:32px;margin-bottom:8px">⚖️</div>
+          <div style="font-family:var(--font-display);font-size:26px;font-weight:800;color:#3B82F6" id="s-pilah">-</div>
+          <div style="font-size:13px;color:var(--text-muted);margin-top:4px">Total Hasil Pilahan (kg)</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:16px;padding:24px;text-align:center;border-top:4px solid #F59E0B">
+          <div style="font-size:32px;margin-bottom:8px">💰</div>
+          <div style="font-family:var(--font-display);font-size:22px;font-weight:800;color:#D97706" id="s-nilai">-</div>
+          <div style="font-size:13px;color:var(--text-muted);margin-top:4px">Total Nilai Pilahan</div>
+        </div>
+        <div style="background:#fff;border:1px solid var(--border);border-radius:16px;padding:24px;text-align:center;border-top:4px solid #8B5CF6">
+          <div style="font-size:32px;margin-bottom:8px">🏷️</div>
+          <div style="font-family:var(--font-display);font-size:26px;font-weight:800;color:#8B5CF6" id="s-jenis">-</div>
+          <div style="font-size:13px;color:var(--text-muted);margin-top:4px">Jenis Sampah</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div style="display:flex;gap:8px;margin-bottom:24px;border-bottom:2px solid var(--border);padding-bottom:0">
+        <button class="tab-btn active" onclick="showTab('masuk',this)" style="padding:10px 20px;background:none;border:none;border-bottom:2px solid var(--green-500);margin-bottom:-2px;font-size:14px;font-weight:700;color:var(--green-500);cursor:pointer;font-family:var(--font-body)">🚛 Sampah Masuk TPS</button>
+        <button class="tab-btn" onclick="showTab('pilah',this)" style="padding:10px 20px;background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-2px;font-size:14px;font-weight:600;color:var(--text-muted);cursor:pointer;font-family:var(--font-body)">⚖️ Hasil Pilah Sampah</button>
+        <button class="tab-btn" onclick="showTab('harga',this)" style="padding:10px 20px;background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-2px;font-size:14px;font-weight:600;color:var(--text-muted);cursor:pointer;font-family:var(--font-body)">💰 Daftar Harga Sampah</button>
+      </div>
+
+      <!-- Tab: Sampah Masuk -->
+      <div id="tab-masuk">
+        <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+          <input type="month" id="f-bulan-masuk" style="padding:9px 12px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;outline:none" onchange="renderMasuk()">
+          <button onclick="document.getElementById('f-bulan-masuk').value='';renderMasuk();" style="padding:9px 16px;background:var(--green-50);border:1px solid var(--green-100);border-radius:10px;color:var(--green-500);font-size:13px;font-weight:600;cursor:pointer">Reset</button>
+        </div>
+        <div class="public-table-wrap" style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;min-width:500px">
+            <thead style="background:var(--green-50)"><tr><th style="padding:12px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--green-500);text-transform:uppercase">No</th><th style="padding:12px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--green-500);text-transform:uppercase">Tanggal</th><th style="padding:12px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--green-500);text-transform:uppercase">Total Sampah</th><th style="padding:12px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--green-500);text-transform:uppercase">Keterangan</th></tr></thead>
+            <tbody id="tbl-masuk"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab: Hasil Pilah -->
+      <div id="tab-pilah" style="display:none">
+        <!-- Pilah by jenis bars -->
+        <div style="background:#fff;border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:20px">
+          <div style="font-family:var(--font-display);font-size:16px;font-weight:700;margin-bottom:20px">Distribusi Hasil Pilah per Jenis</div>
+          <div id="pilah-bars" style="display:flex;flex-direction:column;gap:14px"></div>
+        </div>
+        <div class="public-table-wrap" style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;min-width:600px">
+            <thead style="background:var(--green-50)"><tr><th style="padding:12px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--green-500);text-transform:uppercase">Tanggal</th><th style="padding:12px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--green-500);text-transform:uppercase">Jenis</th><th style="padding:12px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--green-500);text-transform:uppercase">Nama Sampah</th><th style="padding:12px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--green-500);text-transform:uppercase">Berat</th><th style="padding:12px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--green-500);text-transform:uppercase">Nilai</th></tr></thead>
+            <tbody id="tbl-pilah"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab: Harga -->
+      <div id="tab-harga" style="display:none">
+        <div class="public-table-wrap" style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;min-width:500px">
+            <thead style="background:var(--green-50)"><tr><th style="padding:12px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--green-500);text-transform:uppercase">Jenis</th><th style="padding:12px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--green-500);text-transform:uppercase">Nama Sampah</th><th style="padding:12px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--green-500);text-transform:uppercase">Harga / kg</th></tr></thead>
+            <tbody id="tbl-harga"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="name">TPS Kelurahan Wates</div><p>Tempat Penampungan Sementara Kelurahan Wates, Kota Mojokerto.</p></div>
+      <div class="footer-links"><h4>Navigasi</h4><ul><li><a href="index.html">Beranda</a></li><li><a href="profil.html">Profil TPS</a></li><li><a href="data-sampah.html">Data Sampah</a></li><li><a href="galeri.html">Galeri</a></li></ul></div>
+      <div class="footer-links"><h4>Kontak</h4><ul><li><a href="#">📍 Jl. Wates Raya No. 1</a></li><li><a href="#">📞 0321-XXXXXX</a></li><li><a href="#">⏰ Senin–Sabtu, 06:00–14:00</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">© 2026 TPS Kelurahan Wates, Kota Mojokerto.</div>
+  </div>
+</footer>
+
+<script>
+let appData = null;
+
+function fmtNum(n){ return Number(n||0).toLocaleString('id-ID'); }
+function fmtDate(d){ if(!d) return '-'; return new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}); }
+function fmtRp(n){ return 'Rp '+fmtNum(n); }
+
+function showTab(tab, btn) {
+  ['masuk','pilah','harga'].forEach(t => document.getElementById('tab-'+t).style.display='none');
+  document.getElementById('tab-'+tab).style.display='block';
+  document.querySelectorAll('.tab-btn').forEach(b=>{b.style.borderBottomColor='transparent';b.style.color='var(--text-muted)';});
+  btn.style.borderBottomColor='var(--green-500)'; btn.style.color='var(--green-500)';
+}
+
+function renderMasuk() {
+  const bulan = document.getElementById('f-bulan-masuk').value;
+  const rows = [...appData.tps_masuk].filter(r=>!bulan||r.tanggal.startsWith(bulan)).sort((a,b)=>b.tanggal.localeCompare(a.tanggal));
+  document.getElementById('tbl-masuk').innerHTML = rows.length===0
+    ? `<tr><td colspan="4" style="text-align:center;padding:32px;color:var(--text-muted)">Belum ada data</td></tr>`
+    : rows.map((r,i)=>`<tr style="border-top:1px solid #f3f4f6"><td style="padding:12px 16px;font-size:14px;color:#9ca3af">${i+1}</td><td style="padding:12px 16px;font-size:14px;font-weight:600">${fmtDate(r.tanggal)}</td><td style="padding:12px 16px"><span style="background:var(--green-50);color:var(--green-500);border:1px solid var(--green-100);border-radius:20px;padding:4px 12px;font-size:13px;font-weight:700">${fmtNum(r.total_kg)} kg</span></td><td style="padding:12px 16px;font-size:13px;color:var(--text-muted)">${r.keterangan||'-'}</td></tr>`).join('');
+}
+
+function renderPilah() {
+  const jenisMap = {};
+  appData.hasil_pilah.forEach(hp=>{
+    const nama = appData.nama_sampah.find(x=>x.id===hp.nama_id);
+    if(!nama) return;
+    const jenis = appData.jenis_sampah.find(x=>x.id===nama.jenis_id);
+    const key = jenis?.nama||'Lain'; const warna = jenis?.warna||'#16a34a';
+    if(!jenisMap[key]) jenisMap[key]={total:0,warna};
+    jenisMap[key].total += (hp.berat_kg||0);
+  });
+  const entries = Object.entries(jenisMap).sort((a,b)=>b[1].total-a[1].total);
+  const maxV = Math.max(...entries.map(x=>x[1].total),1);
+  document.getElementById('pilah-bars').innerHTML = entries.map(([nama,{total,warna}])=>`
+    <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="font-weight:600"><span style="display:inline-block;width:12px;height:12px;background:${warna};border-radius:3px;margin-right:6px;vertical-align:middle"></span>${nama}</span><span style="font-weight:700;color:${warna}">${fmtNum(total)} kg</span></div><div style="height:10px;background:#f0f0f0;border-radius:5px;overflow:hidden"><div style="height:100%;width:${total/maxV*100}%;background:${warna};border-radius:5px;transition:width .8s ease"></div></div></div>
+  `).join('');
+
+  const rows = [...appData.hasil_pilah].sort((a,b)=>b.tanggal.localeCompare(a.tanggal));
+  const getNama = id=>{const n=appData.nama_sampah.find(x=>x.id===id);return n?n.nama:id;};
+  const getJenis = id=>{const n=appData.nama_sampah.find(x=>x.id===id);if(!n) return '-';const j=appData.jenis_sampah.find(x=>x.id===n.jenis_id);return j?j.nama:'-';};
+  document.getElementById('tbl-pilah').innerHTML = rows.map(r=>`
+    <tr style="border-top:1px solid #f3f4f6">
+      <td style="padding:12px 16px;font-size:14px;font-weight:600">${fmtDate(r.tanggal)}</td>
+      <td style="padding:12px 16px;font-size:14px">${getJenis(r.nama_id)}</td>
+      <td style="padding:12px 16px;font-size:14px;font-weight:600">${getNama(r.nama_id)}</td>
+      <td style="padding:12px 16px;font-size:14px">${r.berat_kg} kg</td>
+      <td style="padding:12px 16px;font-size:14px;font-weight:700;color:var(--green-500)">${fmtRp(r.total_harga)}</td>
+    </tr>`).join('') || `<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text-muted)">Belum ada data</td></tr>`;
+}
+
+function renderHarga() {
+  document.getElementById('tbl-harga').innerHTML = appData.harga_sampah.filter(h=>h.aktif).map(h=>{
+    const nama = appData.nama_sampah.find(x=>x.id===h.nama_id);
+    const jenis = appData.jenis_sampah.find(x=>x.id===nama?.jenis_id);
+    return `<tr style="border-top:1px solid #f3f4f6">
+      <td style="padding:12px 16px;font-size:14px"><span style="display:inline-block;width:12px;height:12px;background:${jenis?.warna||'#ccc'};border-radius:3px;margin-right:6px;vertical-align:middle"></span>${jenis?.nama||'-'}</td>
+      <td style="padding:12px 16px;font-size:14px;font-weight:600">${nama?.nama||'-'}</td>
+      <td style="padding:12px 16px;font-size:14px;font-weight:700;color:var(--green-500)">${fmtRp(h.harga_per_kg)} / kg</td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="3" style="text-align:center;padding:32px;color:var(--text-muted)">Belum ada data</td></tr>`;
+}
+
+async function load() {
+  try {
+    const raw = localStorage.getItem('tps_wates_data');
+    appData = raw ? JSON.parse(raw) : await fetch('data/data.json').then(x=>x.json());
+  } catch(e){ console.warn(e); return; }
+
+  const totalMasuk = appData.tps_masuk.reduce((a,b)=>a+(b.total_kg||0),0);
+  const totalPilah = appData.hasil_pilah.reduce((a,b)=>a+(b.berat_kg||0),0);
+  const totalNilai = appData.hasil_pilah.reduce((a,b)=>a+(b.total_harga||0),0);
+  document.getElementById('s-masuk').textContent = fmtNum(totalMasuk)+' kg';
+  document.getElementById('s-pilah').textContent = fmtNum(totalPilah)+' kg';
+  document.getElementById('s-nilai').textContent = fmtRp(totalNilai);
+  document.getElementById('s-jenis').textContent = appData.jenis_sampah.filter(x=>x.aktif).length;
+
+  renderMasuk(); renderPilah(); renderHarga();
+}
+load();
+</script>
+</body>
+</html>

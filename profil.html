@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil TPS - TPS Kelurahan Wates</title>
+  <link rel="stylesheet" href="assets/css/user.css">
+</head>
+<body>
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="nav-brand">
+      <div class="nav-brand-icon">♻️</div>
+      <div class="nav-brand-text"><div class="name">TPS Kel. Wates</div><div class="sub">Kota Mojokerto</div></div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Beranda</a></li>
+      <li><a href="profil.html" class="active">Profil TPS</a></li>
+      <li><a href="data-sampah.html">Data Sampah</a></li>
+      <li><a href="data-bank-sampah.html">Bank Sampah</a></li>
+      <li><a href="galeri.html">Galeri</a></li>
+      <li><a href="admin.html" class="nav-cta">⚙️ Admin</a></li>
+    </ul>
+    <button class="nav-hamburger" onclick="document.getElementById('mm').classList.toggle('open')">☰</button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mm">
+  <a href="index.html">🏠 Beranda</a><a href="profil.html">🏢 Profil TPS</a><a href="data-sampah.html">📊 Data Sampah</a><a href="data-bank-sampah.html">🏦 Bank Sampah</a><a href="galeri.html">🖼️ Galeri</a><a href="admin.html" style="color:var(--green-500);font-weight:700">⚙️ Admin</a>
+</div>
+<main>
+  <div class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Beranda</a><span>›</span><span style="color:rgba(255,255,255,0.8)">Profil TPS</span></div>
+      <h1>Profil TPS Kelurahan Wates</h1>
+      <p>Informasi lengkap tentang Tempat Penampungan Sementara Kelurahan Wates</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="info-tps-grid">
+        <div>
+          <div class="section-label">🏢 Tentang Kami</div>
+          <h2 class="section-title">TPS <span>Kelurahan Wates</span></h2>
+          <p class="section-sub" id="deskripsi">-</p>
+          <div style="display:flex;gap:16px;margin-top:28px;flex-wrap:wrap">
+            <div style="background:var(--green-50);border:1px solid var(--green-100);border-radius:12px;padding:18px 24px;text-align:center">
+              <div style="font-family:var(--font-display);font-size:28px;font-weight:800;color:var(--green-500)" id="info-sejak">2019</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:4px">Berdiri Sejak</div>
+            </div>
+            <div style="background:var(--green-50);border:1px solid var(--green-100);border-radius:12px;padding:18px 24px;text-align:center">
+              <div style="font-family:var(--font-display);font-size:28px;font-weight:800;color:var(--green-500)" id="info-bank">-</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:4px">Bank Sampah Mitra</div>
+            </div>
+          </div>
+        </div>
+        <div class="info-tps-card">
+          <h3 style="font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--text-dark);margin-bottom:8px">📋 Informasi TPS</h3>
+          <div class="info-row"><div class="info-row-icon">🏢</div><div><div class="info-row-label">Nama TPS</div><div class="info-row-value" id="nama-tps">-</div></div></div>
+          <div class="info-row"><div class="info-row-icon">📍</div><div><div class="info-row-label">Alamat</div><div class="info-row-value" id="alamat-tps">-</div></div></div>
+          <div class="info-row"><div class="info-row-icon">📞</div><div><div class="info-row-label">Telepon</div><div class="info-row-value" id="telp-tps">-</div></div></div>
+          <div class="info-row"><div class="info-row-icon">✉️</div><div><div class="info-row-label">Email</div><div class="info-row-value" id="email-tps">-</div></div></div>
+          <div class="info-row"><div class="info-row-icon">⏰</div><div><div class="info-row-label">Jam Operasional</div><div class="info-row-value" id="jam-tps">-</div></div></div>
+          <div class="info-row"><div class="info-row-icon">👤</div><div><div class="info-row-label">Kepala TPS</div><div class="info-row-value" id="kepala-tps">-</div></div></div>
+        </div>
+      </div>
+
+      <!-- Visi Misi -->
+      <div style="margin-top:56px">
+        <div class="section-label">🎯 Visi & Misi</div>
+        <div class="card-grid" style="margin-top:24px">
+          <div class="info-card">
+            <div class="card-icon-wrap">🌟</div>
+            <div class="card-title">Visi</div>
+            <div class="card-body">Mewujudkan Kelurahan Wates yang bersih, sehat, dan berwawasan lingkungan melalui pengelolaan sampah yang profesional dan berkelanjutan.</div>
+          </div>
+          <div class="info-card">
+            <div class="card-icon-wrap">🎯</div>
+            <div class="card-title">Misi</div>
+            <div class="card-body">Menyelenggarakan layanan pengangkutan dan pengelolaan sampah secara rutin, meningkatkan kesadaran masyarakat, dan mengoptimalkan nilai ekonomi sampah melalui pemilahan.</div>
+          </div>
+          <div class="info-card">
+            <div class="card-icon-wrap">💡</div>
+            <div class="card-title">Komitmen</div>
+            <div class="card-body">Memberikan pelayanan terbaik kepada masyarakat Kelurahan Wates dengan transparansi data dan kerjasama lintas sektor untuk pengelolaan sampah berkelanjutan.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="name">TPS Kelurahan Wates</div><p>Tempat Penampungan Sementara Kelurahan Wates, Kota Mojokerto.</p></div>
+      <div class="footer-links"><h4>Navigasi</h4><ul><li><a href="index.html">Beranda</a></li><li><a href="profil.html">Profil TPS</a></li><li><a href="data-sampah.html">Data Sampah</a></li><li><a href="galeri.html">Galeri</a></li></ul></div>
+      <div class="footer-links"><h4>Kontak</h4><ul><li><a href="#">📍 Jl. Wates Raya No. 1</a></li><li><a href="#">📞 0321-XXXXXX</a></li><li><a href="#">⏰ Senin–Sabtu, 06:00–14:00</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">© 2026 TPS Kelurahan Wates, Kota Mojokerto.</div>
+  </div>
+</footer>
+<script>
+async function load() {
+  let data;
+  try { const r = localStorage.getItem('tps_wates_data'); data = r ? JSON.parse(r) : await fetch('data/data.json').then(x=>x.json()); } catch(e){ return; }
+  const i = data.info_tps;
+  document.getElementById('deskripsi').textContent = i.deskripsi||'';
+  document.getElementById('info-sejak').textContent = i.berdiri_sejak||'2019';
+  document.getElementById('info-bank').textContent = data.bank_sampah_mitra.filter(x=>x.aktif).length;
+  document.getElementById('nama-tps').textContent = i.nama||'-';
+  document.getElementById('alamat-tps').textContent = i.alamat||'-';
+  document.getElementById('telp-tps').textContent = i.telepon||'-';
+  document.getElementById('email-tps').textContent = i.email||'-';
+  document.getElementById('jam-tps').textContent = i.jam_operasional||'-';
+  document.getElementById('kepala-tps').textContent = i.kepala_tps||'-';
+}
+load();
+</script>
+</body>
+</html>

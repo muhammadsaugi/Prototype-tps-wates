@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galeri Admin - TPS Kelurahan Wates</title>
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebar-placeholder"></div>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <div class="main-content">
+    <div id="topbar-placeholder"></div>
+    <div class="page-content">
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1>Galeri Dokumentasi</h1>
+          <p>Kelola foto dan dokumentasi kegiatan TPS</p>
+        </div>
+        <div class="page-header-actions">
+          <button class="btn btn-primary" onclick="openAdd()">+ Tambah Foto</button>
+        </div>
+      </div>
+
+      <div class="galeri-grid" id="galeri-grid"></div>
+      <div id="galeri-empty" class="empty-state hidden">
+        <div class="icon">🖼️</div>
+        <p>Belum ada foto dokumentasi</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-form">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Tambah Foto</div>
+      <button class="btn-close" onclick="UI.closeModal('modal-form')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Judul Foto <span>*</span></label>
+          <input type="text" id="inp-judul" class="form-input" placeholder="Judul foto">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tanggal</label>
+          <input type="date" id="inp-tanggal" class="form-input">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">URL Foto</label>
+          <input type="text" id="inp-url" class="form-input" placeholder="https://..." oninput="previewImg()">
+          <div style="margin-top:8px;font-size:12px;color:var(--text-muted)">Tips: Gunakan link dari Google Drive, imgur, atau layanan hosting gambar lainnya</div>
+        </div>
+        <div id="img-preview-wrap" class="hidden" style="grid-column:1/-1">
+          <img id="img-preview" src="" alt="preview" style="width:100%;max-height:200px;object-fit:cover;border-radius:8px;border:1px solid var(--border)">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Deskripsi</label>
+          <textarea id="inp-deskripsi" class="form-textarea" placeholder="Deskripsi singkat foto"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="UI.closeModal('modal-form')">Batal</button>
+      <button class="btn btn-primary" onclick="saveData()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/admin.js"></script>
+<script>
+function pageInit() { renderGaleri(); }
+
+function previewImg() {
+  const url = document.getElementById('inp-url').value;
+  const wrap = document.getElementById('img-preview-wrap');
+  const img = document.getElementById('img-preview');
+  if (url) { img.src = url; wrap.classList.remove('hidden'); }
+  else { wrap.classList.add('hidden'); }
+}
+
+function renderGaleri() {
+  const data = TPS.get();
+  const grid = document.getElementById('galeri-grid');
+  const empty = document.getElementById('galeri-empty');
+
+  if (!data.galeri || data.galeri.length === 0) {
+    grid.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+
+  empty.classList.add('hidden');
+  const sorted = [...data.galeri].sort((a,b)=>b.tanggal.localeCompare(a.tanggal));
+  grid.innerHTML = sorted.map(g=>`
+    <div class="galeri-item">
+      <img class="galeri-img" src="${g.url_foto||'https://picsum.photos/seed/'+g.id+'/400/300'}" alt="${g.judul}" onerror="this.src='https://picsum.photos/seed/default/400/300'">
+      <div class="galeri-info">
+        <div class="galeri-title">${g.judul}</div>
+        <div class="galeri-desc">${g.deskripsi||''}</div>
+        <div class="galeri-date">📅 ${TPS.formatDate(g.tanggal)}</div>
+        <div class="td-actions" style="margin-top:10px">
+          <button class="btn btn-ghost btn-xs" onclick="editData('${g.id}')">✏️ Edit</button>
+          <button class="btn btn-danger btn-xs" onclick="deleteData('${g.id}')">🗑️ Hapus</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openAdd() {
+  document.getElementById('modal-title').textContent = 'Tambah Foto Dokumentasi';
+  document.getElementById('edit-id').value = '';
+  document.getElementById('inp-judul').value = '';
+  document.getElementById('inp-tanggal').value = TPS.today();
+  document.getElementById('inp-url').value = '';
+  document.getElementById('inp-deskripsi').value = '';
+  document.getElementById('img-preview-wrap').classList.add('hidden');
+  UI.openModal('modal-form');
+}
+
+function editData(id) {
+  const g = TPS.get().galeri.find(x=>x.id===id);
+  if (!g) return;
+  document.getElementById('modal-title').textContent = 'Edit Foto';
+  document.getElementById('edit-id').value = g.id;
+  document.getElementById('inp-judul').value = g.judul;
+  document.getElementById('inp-tanggal').value = g.tanggal;
+  document.getElementById('inp-url').value = g.url_foto||'';
+  document.getElementById('inp-deskripsi').value = g.deskripsi||'';
+  previewImg();
+  UI.openModal('modal-form');
+}
+
+function saveData() {
+  const data = TPS.get();
+  const id = document.getElementById('edit-id').value;
+  const judul = document.getElementById('inp-judul').value.trim();
+  if (!judul) { UI.toast('Judul wajib diisi','error'); return; }
+  const obj = {
+    judul,
+    tanggal: document.getElementById('inp-tanggal').value,
+    url_foto: document.getElementById('inp-url').value,
+    deskripsi: document.getElementById('inp-deskripsi').value
+  };
+  if (id) {
+    const idx = data.galeri.findIndex(x=>x.id===id);
+    if (idx>-1) data.galeri[idx] = {...data.galeri[idx], ...obj};
+    UI.toast('Foto diperbarui');
+  } else {
+    data.galeri.push({ id: TPS.genId('G'), ...obj });
+    UI.toast('Foto ditambahkan');
+  }
+  TPS.save(); UI.closeModal('modal-form'); renderGaleri();
+}
+
+function deleteData(id) {
+  UI.confirm('Hapus foto ini?', ()=>{
+    const data = TPS.get();
+    data.galeri = data.galeri.filter(x=>x.id!==id);
+    TPS.save(); renderGaleri(); UI.toast('Foto dihapus','info');
+  });
+}
+</script>
+</body>
+</html>

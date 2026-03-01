@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rekap Bank Sampah - TPS Kelurahan Wates</title>
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebar-placeholder"></div>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <div class="main-content">
+    <div id="topbar-placeholder"></div>
+    <div class="page-content">
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1>Rekap Bank Sampah</h1>
+          <p>Rekap penyetoran sampah dari bank sampah unit ke TPS</p>
+        </div>
+        <div class="page-header-actions">
+          <button class="btn btn-primary" onclick="openAdd()">+ Tambah Rekap</button>
+        </div>
+      </div>
+
+      <div class="rekap-summary" id="rekap-summary" style="margin-bottom:20px"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Data Rekap Sampah Bank Sampah</div>
+        </div>
+        <div class="filter-row">
+          <input type="month" id="filter-bulan" class="filter-input" onchange="renderTable()">
+          <select id="filter-bank" class="filter-input" onchange="renderTable()">
+            <option value="">Semua Bank Sampah</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="clearFilter()">Reset</button>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>No</th><th>Tanggal</th><th>Bank Sampah</th><th>Nama Sampah</th><th>Jenis</th><th>Berat</th><th>Harga/kg</th><th>Total</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="tbl-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-form">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Tambah Rekap Bank Sampah</div>
+      <button class="btn-close" onclick="UI.closeModal('modal-form')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id">
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Tanggal <span>*</span></label>
+          <input type="date" id="inp-tanggal" class="form-input">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bank Sampah <span>*</span></label>
+          <select id="inp-bank" class="form-select"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Jenis Sampah</label>
+          <select id="inp-jenis" class="form-select" onchange="jenisChange()"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nama Sampah <span>*</span></label>
+          <select id="inp-nama" class="form-select" onchange="namaChange()"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Berat (kg) <span>*</span></label>
+          <input type="number" id="inp-berat" class="form-input" min="0" step="0.1" oninput="recalc()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Harga per kg</label>
+          <input type="text" id="inp-harga" class="form-input" readonly>
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Total Harga</label>
+          <div class="harga-display" id="display-total">Rp 0</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="UI.closeModal('modal-form')">Batal</button>
+      <button class="btn btn-primary" onclick="saveData()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/admin.js"></script>
+<script>
+function pageInit() {
+  const data = TPS.get();
+  const bankSel = document.getElementById('inp-bank');
+  bankSel.innerHTML = '<option value="">-- Pilih Bank Sampah --</option>' +
+    data.bank_sampah_mitra.filter(b=>b.aktif).map(b=>`<option value="${b.id}">${b.nama}</option>`).join('');
+
+  const filterBank = document.getElementById('filter-bank');
+  filterBank.innerHTML += data.bank_sampah_mitra.map(b=>`<option value="${b.id}">${b.nama}</option>`).join('');
+
+  const jenisEl = document.getElementById('inp-jenis');
+  jenisEl.innerHTML = '<option value="">-- Pilih Jenis --</option>' +
+    data.jenis_sampah.filter(j=>j.aktif).map(j=>`<option value="${j.id}">${j.nama}</option>`).join('');
+
+  document.getElementById('inp-tanggal').value = TPS.today();
+  renderSummary();
+  renderTable();
+}
+
+function jenisChange() {
+  const data = TPS.get();
+  const jenisId = document.getElementById('inp-jenis').value;
+  const namaList = data.nama_sampah.filter(x=>x.jenis_id===jenisId && x.aktif);
+  document.getElementById('inp-nama').innerHTML = '<option value="">-- Pilih Nama --</option>' +
+    namaList.map(x=>`<option value="${x.id}">${x.nama}</option>`).join('');
+  document.getElementById('inp-harga').value = '';
+  document.getElementById('display-total').textContent = 'Rp 0';
+}
+
+function namaChange() {
+  const namaId = document.getElementById('inp-nama').value;
+  const harga = TPS.getHargaByNamaId(namaId);
+  document.getElementById('inp-harga').value = TPS.formatCurrency(harga);
+  recalc();
+}
+
+function recalc() {
+  const namaId = document.getElementById('inp-nama').value;
+  const berat = parseFloat(document.getElementById('inp-berat').value)||0;
+  const harga = TPS.getHargaByNamaId(namaId);
+  document.getElementById('display-total').textContent = TPS.formatCurrency(berat*harga);
+}
+
+function renderSummary() {
+  const data = TPS.get();
+  const totalBerat = data.rekap_bank_sampah.reduce((a,b)=>a+(b.berat_kg||0),0);
+  const totalNilai = data.rekap_bank_sampah.reduce((a,b)=>a+(b.total_harga||0),0);
+  document.getElementById('rekap-summary').innerHTML = `
+    <div class="rekap-sum-item"><div class="rekap-sum-label">Total Berat Rekap</div><div class="rekap-sum-value">${TPS.formatNumber(totalBerat)} kg</div></div>
+    <div class="rekap-sum-item"><div class="rekap-sum-label">Total Nilai</div><div class="rekap-sum-value">${TPS.formatCurrency(totalNilai)}</div></div>
+    <div class="rekap-sum-item"><div class="rekap-sum-label">Jumlah Transaksi</div><div class="rekap-sum-value">${data.rekap_bank_sampah.length}</div></div>
+  `;
+}
+
+function renderTable() {
+  const data = TPS.get();
+  const bulan = document.getElementById('filter-bulan').value;
+  const bankId = document.getElementById('filter-bank').value;
+  const rows = [...data.rekap_bank_sampah].filter(r=>{
+    const matchBulan = !bulan || r.tanggal.startsWith(bulan);
+    const matchBank = !bankId || r.bank_id === bankId;
+    return matchBulan && matchBank;
+  }).sort((a,b)=>b.tanggal.localeCompare(a.tanggal));
+
+  document.getElementById('tbl-body').innerHTML = rows.length === 0
+    ? `<tr><td colspan="9" class="text-center text-muted" style="padding:32px">Belum ada data</td></tr>`
+    : rows.map((r,i)=>`<tr>
+        <td class="text-muted">${i+1}</td>
+        <td class="fw-600">${TPS.formatDate(r.tanggal)}</td>
+        <td>${TPS.getBankById(r.bank_id)}</td>
+        <td class="fw-600">${TPS.getNamaById(r.nama_id)}</td>
+        <td>${TPS.getJenisByNamaId(r.nama_id)}</td>
+        <td>${r.berat_kg} kg</td>
+        <td class="text-muted">${TPS.formatCurrency(r.harga_per_kg)}</td>
+        <td class="fw-bold text-green">${TPS.formatCurrency(r.total_harga)}</td>
+        <td><div class="td-actions">
+          <button class="btn btn-ghost btn-xs" onclick="editData('${r.id}')">✏️</button>
+          <button class="btn btn-danger btn-xs" onclick="deleteData('${r.id}')">🗑️</button>
+        </div></td>
+      </tr>`).join('');
+}
+
+function clearFilter() {
+  document.getElementById('filter-bulan').value = '';
+  document.getElementById('filter-bank').value = '';
+  renderTable();
+}
+
+function openAdd() {
+  document.getElementById('modal-title').textContent = 'Tambah Rekap Bank Sampah';
+  document.getElementById('edit-id').value = '';
+  document.getElementById('inp-tanggal').value = TPS.today();
+  document.getElementById('inp-bank').value = '';
+  document.getElementById('inp-jenis').value = '';
+  document.getElementById('inp-nama').innerHTML = '<option value="">-- Pilih Nama --</option>';
+  document.getElementById('inp-berat').value = '';
+  document.getElementById('inp-harga').value = '';
+  document.getElementById('display-total').textContent = 'Rp 0';
+  UI.openModal('modal-form');
+}
+
+function editData(id) {
+  const data = TPS.get();
+  const r = data.rekap_bank_sampah.find(x=>x.id===id);
+  if (!r) return;
+  document.getElementById('modal-title').textContent = 'Edit Rekap';
+  document.getElementById('edit-id').value = r.id;
+  document.getElementById('inp-tanggal').value = r.tanggal;
+  document.getElementById('inp-bank').value = r.bank_id;
+
+  const nama = data.nama_sampah.find(x=>x.id===r.nama_id);
+  if (nama) {
+    document.getElementById('inp-jenis').value = nama.jenis_id;
+    jenisChange();
+    setTimeout(()=>{
+      document.getElementById('inp-nama').value = r.nama_id;
+      namaChange();
+      document.getElementById('inp-berat').value = r.berat_kg;
+      recalc();
+    }, 50);
+  }
+  UI.openModal('modal-form');
+}
+
+function saveData() {
+  const data = TPS.get();
+  const id = document.getElementById('edit-id').value;
+  const tanggal = document.getElementById('inp-tanggal').value;
+  const bankId = document.getElementById('inp-bank').value;
+  const namaId = document.getElementById('inp-nama').value;
+  const berat = parseFloat(document.getElementById('inp-berat').value)||0;
+  const harga = TPS.getHargaByNamaId(namaId);
+
+  if (!tanggal||!bankId||!namaId||berat<=0) { UI.toast('Isi semua field dengan benar','error'); return; }
+
+  const obj = { tanggal, bank_id: bankId, nama_id: namaId, berat_kg: berat, harga_per_kg: harga, total_harga: berat*harga };
+
+  if (id) {
+    const idx = data.rekap_bank_sampah.findIndex(x=>x.id===id);
+    if (idx>-1) data.rekap_bank_sampah[idx] = {...data.rekap_bank_sampah[idx], ...obj};
+    UI.toast('Rekap diperbarui');
+  } else {
+    data.rekap_bank_sampah.push({ id: TPS.genId('RBS'), ...obj });
+    UI.toast('Rekap ditambahkan');
+  }
+  TPS.save(); UI.closeModal('modal-form'); renderSummary(); renderTable();
+}
+
+function deleteData(id) {
+  UI.confirm('Hapus rekap ini?', ()=>{
+    const data = TPS.get();
+    data.rekap_bank_sampah = data.rekap_bank_sampah.filter(x=>x.id!==id);
+    TPS.save(); renderSummary(); renderTable(); UI.toast('Dihapus','info');
+  });
+}
+</script>
+</body>
+</html>

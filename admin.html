@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Admin - TPS Kelurahan Wates</title>
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebar-placeholder"></div>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <div class="main-content">
+    <div id="topbar-placeholder"></div>
+
+    <div class="page-content">
+      <!-- Page Header -->
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1>Dashboard</h1>
+          <p>Ringkasan data TPS Kelurahan Wates, Mojokerto</p>
+        </div>
+        <div class="page-header-actions">
+          <a href="tps-masuk.html" class="btn btn-primary">+ Input Sampah Masuk</a>
+          <a href="hasil-pilah.html" class="btn btn-outline">+ Input Hasil Pilah</a>
+        </div>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card green">
+          <div class="stat-icon green">🚛</div>
+          <div class="stat-body">
+            <div class="stat-value" id="stat-masuk">-</div>
+            <div class="stat-label">Sampah Masuk Hari Ini (kg)</div>
+            <div class="stat-note" id="stat-masuk-note">↑ 0 kg bulan ini</div>
+          </div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-icon blue">⚖️</div>
+          <div class="stat-body">
+            <div class="stat-value" id="stat-pilah">-</div>
+            <div class="stat-label">Total Hasil Pilah (kg)</div>
+            <div class="stat-note" id="stat-pilah-note">↑ hari ini</div>
+          </div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon orange">🏷️</div>
+          <div class="stat-body">
+            <div class="stat-value" id="stat-jenis">-</div>
+            <div class="stat-label">Jenis Sampah</div>
+            <div class="stat-note" id="stat-jenis-note">16 nama item</div>
+          </div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-icon purple">💰</div>
+          <div class="stat-body">
+            <div class="stat-value" id="stat-nilai">-</div>
+            <div class="stat-label">Total Nilai Pilahan</div>
+            <div class="stat-note" id="stat-nilai-note">3 transaksi</div>
+          </div>
+        </div>
+        <div class="stat-card teal">
+          <div class="stat-icon teal">🏦</div>
+          <div class="stat-body">
+            <div class="stat-value" id="stat-bank">-</div>
+            <div class="stat-label">Bank Sampah Mitra</div>
+            <div class="stat-note" id="stat-bank-note">aktif</div>
+          </div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon green">📦</div>
+          <div class="stat-body">
+            <div class="stat-value" id="stat-total-masuk">-</div>
+            <div class="stat-label">Total Sampah Masuk (kg)</div>
+            <div class="stat-note">keseluruhan</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid-2 mb-24">
+        <!-- Bar Chart: Sampah per Jenis -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Hasil Pilah per Jenis (kg)</div>
+              <div class="card-subtitle">Akumulasi semua rekap</div>
+            </div>
+          </div>
+          <div style="position:relative;height:200px">
+            <canvas id="chart-jenis" style="width:100%;height:100%"></canvas>
+          </div>
+        </div>
+
+        <!-- Trend chart -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Tren Sampah Masuk TPS</div>
+              <div class="card-subtitle">5 hari terakhir (kg)</div>
+            </div>
+          </div>
+          <div style="position:relative;height:200px">
+            <canvas id="chart-trend" style="width:100%;height:100%"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row -->
+      <div class="grid-2">
+        <!-- Recent TPS Masuk -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Sampah Masuk Terbaru</div>
+              <div class="card-subtitle">5 data terbaru</div>
+            </div>
+            <a href="tps-masuk.html" class="btn btn-ghost btn-sm">Lihat Semua</a>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Total (kg)</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-masuk-recent"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Recent Pilah -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Hasil Pilah Terbaru</div>
+              <div class="card-subtitle">5 data terbaru</div>
+            </div>
+            <a href="hasil-pilah.html" class="btn btn-ghost btn-sm">Lihat Semua</a>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Nama Sampah</th>
+                  <th>Berat</th>
+                  <th>Nilai</th>
+                </tr>
+              </thead>
+              <tbody id="tbl-pilah-recent"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/admin.js"></script>
+<script>
+function pageInit() {
+  const data = TPS.get();
+  if (!data) return;
+
+  // Stats
+  const today = TPS.today();
+  const masukToday = data.tps_masuk.filter(x => x.tanggal === today).reduce((a, b) => a + (b.total_kg || 0), 0);
+  const totalMasuk = data.tps_masuk.reduce((a, b) => a + (b.total_kg || 0), 0);
+  const pilahToday = data.hasil_pilah.filter(x => x.tanggal === today).reduce((a, b) => a + (b.berat_kg || 0), 0);
+  const totalNilai = data.hasil_pilah.reduce((a, b) => a + (b.total_harga || 0), 0);
+  const activeBank = data.bank_sampah_mitra.filter(x => x.aktif).length;
+  const totalJenis = data.jenis_sampah.filter(x => x.aktif).length;
+
+  document.getElementById('stat-masuk').textContent = TPS.formatNumber(masukToday) + ' kg';
+  document.getElementById('stat-masuk-note').textContent = '↑ Total: ' + TPS.formatNumber(totalMasuk) + ' kg';
+  document.getElementById('stat-pilah').textContent = TPS.formatNumber(pilahToday) + ' kg';
+  document.getElementById('stat-pilah-note').textContent = 'Total: ' + TPS.formatNumber(data.hasil_pilah.reduce((a,b)=>a+(b.berat_kg||0),0)) + ' kg';
+  document.getElementById('stat-jenis').textContent = totalJenis;
+  document.getElementById('stat-jenis-note').textContent = data.nama_sampah.filter(x=>x.aktif).length + ' nama item';
+  document.getElementById('stat-nilai').textContent = 'Rp ' + TPS.formatNumber(totalNilai);
+  document.getElementById('stat-nilai-note').textContent = data.hasil_pilah.length + ' transaksi';
+  document.getElementById('stat-bank').textContent = activeBank;
+  document.getElementById('stat-bank-note').textContent = 'dari ' + data.bank_sampah_mitra.length + ' total mitra';
+  document.getElementById('stat-total-masuk').textContent = TPS.formatNumber(totalMasuk) + ' kg';
+
+  // Recent TPS masuk table
+  const recentMasuk = [...data.tps_masuk].sort((a,b)=>b.tanggal.localeCompare(a.tanggal)).slice(0,5);
+  document.getElementById('tbl-masuk-recent').innerHTML = recentMasuk.map(r=>
+    `<tr><td>${TPS.formatDate(r.tanggal)}</td><td class="fw-bold text-green">${TPS.formatNumber(r.total_kg)} kg</td><td class="text-muted">${r.keterangan||'-'}</td></tr>`
+  ).join('') || '<tr><td colspan="3" class="text-center text-muted" style="padding:24px">Belum ada data</td></tr>';
+
+  // Recent pilah table
+  const recentPilah = [...data.hasil_pilah].sort((a,b)=>b.tanggal.localeCompare(a.tanggal)).slice(0,5);
+  document.getElementById('tbl-pilah-recent').innerHTML = recentPilah.map(r=>
+    `<tr><td>${TPS.formatDate(r.tanggal)}</td><td>${TPS.getNamaById(r.nama_id)}</td><td>${r.berat_kg} kg</td><td class="fw-bold text-green">${TPS.formatCurrency(r.total_harga)}</td></tr>`
+  ).join('') || '<tr><td colspan="4" class="text-center text-muted" style="padding:24px">Belum ada data</td></tr>';
+
+  // Draw charts after layout
+  requestAnimationFrame(function() {
+    // Bar chart: hasil pilah per jenis
+    const jenisMap = {};
+    data.hasil_pilah.forEach(hp => {
+      const jenis = TPS.getJenisByNamaId(hp.nama_id);
+      jenisMap[jenis] = (jenisMap[jenis] || 0) + (hp.berat_kg || 0);
+    });
+    const jenisLabels = Object.keys(jenisMap);
+    const jenisVals = Object.values(jenisMap);
+    const jenisColors = data.jenis_sampah.map(j => j.warna);
+    Charts.drawBarChart('chart-jenis', jenisLabels, jenisVals, jenisColors.length ? jenisColors : ['#16a34a','#3B82F6','#F59E0B','#EF4444','#8B5CF6','#06B6D4']);
+
+    // Line chart: tren sampah masuk 5 hari
+    const recent5 = [...data.tps_masuk].sort((a,b)=>a.tanggal.localeCompare(b.tanggal)).slice(-5);
+    const trendLabels = recent5.map(r => r.tanggal.slice(5));
+    const trendVals = recent5.map(r => r.total_kg);
+    Charts.drawLineChart('chart-trend', trendLabels, [{values: trendVals, color: '#16a34a', label: 'Kg'}]);
+  });
+}
+</script>
+</body>
+</html>

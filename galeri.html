@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galeri - TPS Kelurahan Wates</title>
+  <link rel="stylesheet" href="assets/css/user.css">
+</head>
+<body>
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="nav-brand"><div class="nav-brand-icon">♻️</div><div class="nav-brand-text"><div class="name">TPS Kel. Wates</div><div class="sub">Kota Mojokerto</div></div></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Beranda</a></li><li><a href="profil.html">Profil TPS</a></li>
+      <li><a href="data-sampah.html">Data Sampah</a></li><li><a href="data-bank-sampah.html">Bank Sampah</a></li>
+      <li><a href="galeri.html" class="active">Galeri</a></li>
+      <li><a href="admin.html" class="nav-cta">⚙️ Admin</a></li>
+    </ul>
+    <button class="nav-hamburger" onclick="document.getElementById('mm').classList.toggle('open')">☰</button>
+  </div>
+</nav>
+<div class="mobile-menu" id="mm">
+  <a href="index.html">🏠 Beranda</a><a href="profil.html">🏢 Profil TPS</a><a href="data-sampah.html">📊 Data Sampah</a><a href="data-bank-sampah.html">🏦 Bank Sampah</a><a href="galeri.html">🖼️ Galeri</a><a href="admin.html" style="color:var(--green-500);font-weight:700">⚙️ Admin</a>
+</div>
+
+<main>
+  <div class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Beranda</a><span>›</span><span style="color:rgba(255,255,255,0.8)">Galeri</span></div>
+      <h1>Galeri Kegiatan TPS</h1>
+      <p>Dokumentasi kegiatan pengelolaan sampah TPS Kelurahan Wates</p>
+    </div>
+  </div>
+
+  <section class="section-sm">
+    <div class="container">
+      <div id="galeri-count" style="font-size:14px;color:var(--text-muted);margin-bottom:24px"></div>
+      <div class="galeri-masonry" id="galeri-grid" style="grid-template-columns:repeat(3,1fr)"></div>
+      <div id="galeri-empty" style="display:none;text-align:center;padding:64px;color:var(--text-muted)">
+        <div style="font-size:48px;margin-bottom:16px;opacity:.4">🖼️</div>
+        <p>Belum ada foto galeri</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Lightbox -->
+<div id="lightbox" onclick="closeLB()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:9999;align-items:center;justify-content:center;padding:20px">
+  <div style="max-width:800px;width:100%" onclick="event.stopPropagation()">
+    <img id="lb-img" src="" alt="" style="width:100%;border-radius:12px;max-height:70vh;object-fit:contain">
+    <div id="lb-info" style="color:#fff;margin-top:16px;text-align:center">
+      <div id="lb-title" style="font-family:var(--font-display);font-size:20px;font-weight:700"></div>
+      <div id="lb-desc" style="font-size:14px;color:rgba(255,255,255,0.65);margin-top:6px"></div>
+      <div id="lb-date" style="font-size:12px;color:rgba(255,255,255,0.4);margin-top:4px"></div>
+    </div>
+    <button onclick="closeLB()" style="position:absolute;top:20px;right:20px;background:rgba(255,255,255,0.1);border:none;width:40px;height:40px;border-radius:50%;color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center">✕</button>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand"><div class="name">TPS Kelurahan Wates</div><p>Tempat Penampungan Sementara Kelurahan Wates, Kota Mojokerto.</p></div>
+      <div class="footer-links"><h4>Navigasi</h4><ul><li><a href="index.html">Beranda</a></li><li><a href="profil.html">Profil TPS</a></li><li><a href="data-sampah.html">Data Sampah</a></li><li><a href="galeri.html">Galeri</a></li></ul></div>
+      <div class="footer-links"><h4>Kontak</h4><ul><li><a href="#">📍 Jl. Wates Raya No. 1</a></li><li><a href="#">📞 0321-XXXXXX</a></li><li><a href="#">⏰ Senin–Sabtu, 06:00–14:00</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">© 2026 TPS Kelurahan Wates, Kota Mojokerto.</div>
+  </div>
+</footer>
+
+<script>
+function fmtDate(d){ if(!d) return '-'; return new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}); }
+
+let galeriData = [];
+
+function openLB(id) {
+  const g = galeriData.find(x=>x.id===id);
+  if(!g) return;
+  const lb = document.getElementById('lightbox');
+  document.getElementById('lb-img').src = g.url_foto||'https://picsum.photos/seed/'+g.id+'/800/600';
+  document.getElementById('lb-title').textContent = g.judul;
+  document.getElementById('lb-desc').textContent = g.deskripsi||'';
+  document.getElementById('lb-date').textContent = '📅 '+fmtDate(g.tanggal);
+  lb.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLB() {
+  document.getElementById('lightbox').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeLB(); });
+
+async function load() {
+  let data;
+  try { const r = localStorage.getItem('tps_wates_data'); data = r ? JSON.parse(r) : await fetch('data/data.json').then(x=>x.json()); } catch(e){ return; }
+  galeriData = [...(data.galeri||[])].sort((a,b)=>b.tanggal.localeCompare(a.tanggal));
+  document.getElementById('galeri-count').textContent = galeriData.length + ' foto dokumentasi';
+
+  if(galeriData.length === 0) {
+    document.getElementById('galeri-empty').style.display='block';
+    return;
+  }
+
+  document.getElementById('galeri-grid').innerHTML = galeriData.map(g=>`
+    <div class="galeri-pub-item" onclick="openLB('${g.id}')">
+      <img class="galeri-pub-img" src="${g.url_foto||'https://picsum.photos/seed/'+g.id+'/400/300'}" alt="${g.judul}" loading="lazy" onerror="this.src='https://picsum.photos/seed/default/400/300'">
+      <div class="galeri-pub-overlay">
+        <div class="galeri-pub-info">
+          <div class="pub-title">${g.judul}</div>
+          <div class="pub-date">${fmtDate(g.tanggal)}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+load();
+</script>
+</body>
+</html>

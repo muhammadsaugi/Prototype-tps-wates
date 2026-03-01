@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harga Sampah - TPS Kelurahan Wates</title>
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebar-placeholder"></div>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <div class="main-content">
+    <div id="topbar-placeholder"></div>
+    <div class="page-content">
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1>Harga Sampah</h1>
+          <p>Kelola harga per kg untuk setiap jenis sampah</p>
+        </div>
+        <div class="page-header-actions">
+          <button class="btn btn-primary" onclick="openAdd()">+ Atur Harga</button>
+        </div>
+      </div>
+
+      <div class="alert alert-info" style="margin-bottom:16px">
+        ℹ️ Harga yang diatur di sini akan digunakan secara otomatis saat input hasil pilah sampah.
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Daftar Harga Sampah</div>
+          <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Cari nama sampah..." id="search-input" oninput="renderTable()">
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>No</th><th>Nama Sampah</th><th>Jenis</th><th>Harga per Kg</th><th>Status</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="tbl-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-form">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Atur Harga Sampah</div>
+      <button class="btn-close" onclick="UI.closeModal('modal-form')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id">
+      <div class="form-grid form-grid-2">
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Nama Sampah <span>*</span></label>
+          <select id="inp-nama" class="form-select"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Harga per kg (Rp) <span>*</span></label>
+          <input type="number" id="inp-harga" class="form-input" placeholder="Contoh: 3000" min="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select id="inp-aktif" class="form-select">
+            <option value="true">Aktif</option>
+            <option value="false">Nonaktif</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="UI.closeModal('modal-form')">Batal</button>
+      <button class="btn btn-primary" onclick="saveData()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/admin.js"></script>
+<script>
+function pageInit() {
+  const data = TPS.get();
+  const namaOpts = data.nama_sampah.filter(n=>n.aktif).map(n=>`<option value="${n.id}">${n.nama}</option>`).join('');
+  document.getElementById('inp-nama').innerHTML = '<option value="">-- Pilih Nama Sampah --</option>' + namaOpts;
+  renderTable();
+}
+
+function renderTable() {
+  const data = TPS.get();
+  const q = (document.getElementById('search-input').value||'').toLowerCase();
+  const rows = data.harga_sampah.filter(r=>{
+    const nama = data.nama_sampah.find(x=>x.id===r.nama_id);
+    return !q || (nama?.nama||'').toLowerCase().includes(q);
+  });
+
+  document.getElementById('tbl-body').innerHTML = rows.length === 0
+    ? `<tr><td colspan="6" class="text-center text-muted" style="padding:32px">Belum ada data</td></tr>`
+    : rows.map((r,i)=>{
+      const nama = data.nama_sampah.find(x=>x.id===r.nama_id);
+      const jenis = data.jenis_sampah.find(x=>x.id===nama?.jenis_id);
+      return `<tr>
+        <td class="text-muted">${i+1}</td>
+        <td class="fw-600">${nama?.nama||r.nama_id}</td>
+        <td><span class="color-swatch" style="background:${jenis?.warna||'#ccc'}"></span>${jenis?.nama||'-'}</td>
+        <td class="fw-bold text-green font-mono">${TPS.formatCurrency(r.harga_per_kg)} / kg</td>
+        <td><span class="badge ${r.aktif?'badge-green':'badge-red'}">${r.aktif?'Aktif':'Nonaktif'}</span></td>
+        <td><div class="td-actions">
+          <button class="btn btn-ghost btn-xs" onclick="editData('${r.id}')">✏️ Edit</button>
+          <button class="btn btn-danger btn-xs" onclick="deleteData('${r.id}')">🗑️</button>
+        </div></td>
+      </tr>`;
+    }).join('');
+}
+
+function openAdd() {
+  document.getElementById('modal-title').textContent = 'Atur Harga Sampah';
+  document.getElementById('edit-id').value = '';
+  document.getElementById('inp-nama').value = '';
+  document.getElementById('inp-harga').value = '';
+  document.getElementById('inp-aktif').value = 'true';
+  UI.openModal('modal-form');
+}
+
+function editData(id) {
+  const r = TPS.get().harga_sampah.find(x=>x.id===id);
+  if (!r) return;
+  document.getElementById('modal-title').textContent = 'Edit Harga Sampah';
+  document.getElementById('edit-id').value = r.id;
+  document.getElementById('inp-nama').value = r.nama_id;
+  document.getElementById('inp-harga').value = r.harga_per_kg;
+  document.getElementById('inp-aktif').value = String(r.aktif);
+  UI.openModal('modal-form');
+}
+
+function saveData() {
+  const data = TPS.get();
+  const id = document.getElementById('edit-id').value;
+  const namaId = document.getElementById('inp-nama').value;
+  const harga = parseFloat(document.getElementById('inp-harga').value) || 0;
+  const aktif = document.getElementById('inp-aktif').value === 'true';
+  if (!namaId) { UI.toast('Pilih nama sampah','error'); return; }
+  if (harga < 0) { UI.toast('Harga tidak valid','error'); return; }
+
+  if (id) {
+    const idx = data.harga_sampah.findIndex(x=>x.id===id);
+    if (idx>-1) data.harga_sampah[idx] = {...data.harga_sampah[idx], nama_id: namaId, harga_per_kg: harga, aktif};
+    UI.toast('Harga diperbarui');
+  } else {
+    // Check if already exists
+    const existing = data.harga_sampah.find(x=>x.nama_id===namaId);
+    if (existing) { UI.toast('Harga untuk nama sampah ini sudah ada, silahkan edit','error'); return; }
+    const kode = 'HS' + String(data.harga_sampah.length+1).padStart(3,'0');
+    data.harga_sampah.push({ id: kode, nama_id: namaId, harga_per_kg: harga, satuan: 'kg', aktif });
+    UI.toast('Harga ditambahkan');
+  }
+  TPS.save(); UI.closeModal('modal-form'); renderTable();
+}
+
+function deleteData(id) {
+  UI.confirm('Hapus harga ini?', ()=>{
+    const data = TPS.get();
+    data.harga_sampah = data.harga_sampah.filter(x=>x.id!==id);
+    TPS.save(); renderTable(); UI.toast('Dihapus','info');
+  });
+}
+</script>
+</body>
+</html>

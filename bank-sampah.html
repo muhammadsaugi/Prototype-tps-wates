@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bank Sampah Mitra - TPS Kelurahan Wates</title>
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebar-placeholder"></div>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <div class="main-content">
+    <div id="topbar-placeholder"></div>
+    <div class="page-content">
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1>Bank Sampah Mitra</h1>
+          <p>Kelola data bank sampah unit yang bermitra dengan TPS</p>
+        </div>
+        <div class="page-header-actions">
+          <button class="btn btn-primary" onclick="openAdd()">+ Tambah Bank Sampah</button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
+        <div class="stat-card green">
+          <div class="stat-icon green">🏦</div>
+          <div class="stat-body">
+            <div class="stat-value" id="stat-total">0</div>
+            <div class="stat-label">Total Mitra</div>
+          </div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-icon blue">✅</div>
+          <div class="stat-body">
+            <div class="stat-value" id="stat-aktif">0</div>
+            <div class="stat-label">Aktif</div>
+          </div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-icon red">⏸️</div>
+          <div class="stat-body">
+            <div class="stat-value" id="stat-nonaktif">0</div>
+            <div class="stat-label">Nonaktif</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Daftar Bank Sampah Mitra</div>
+          <div style="display:flex;gap:10px">
+            <select id="filter-status" class="filter-input" onchange="renderTable()">
+              <option value="">Semua Status</option>
+              <option value="true">Aktif</option>
+              <option value="false">Nonaktif</option>
+            </select>
+            <div class="search-bar">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="search-input" placeholder="Cari nama / ketua..." oninput="renderTable()">
+            </div>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>No</th><th>Kode</th><th>Nama Bank Sampah</th><th>Ketua</th><th>Alamat</th><th>Telp</th><th>Status</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="tbl-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-form">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Tambah Bank Sampah Mitra</div>
+      <button class="btn-close" onclick="UI.closeModal('modal-form')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id">
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Nama Bank Sampah <span>*</span></label>
+          <input type="text" id="inp-nama" class="form-input" placeholder="Contoh: Bank Sampah Mawar">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nama Ketua</label>
+          <input type="text" id="inp-ketua" class="form-input" placeholder="Nama ketua">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Alamat</label>
+          <textarea id="inp-alamat" class="form-textarea" placeholder="Alamat lengkap" style="min-height:60px"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">No. Telepon</label>
+          <input type="text" id="inp-telp" class="form-input" placeholder="08xxxxxxxxxx">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select id="inp-aktif" class="form-select">
+            <option value="true">Aktif</option>
+            <option value="false">Nonaktif</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="UI.closeModal('modal-form')">Batal</button>
+      <button class="btn btn-primary" onclick="saveData()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/admin.js"></script>
+<script>
+function pageInit() { renderStats(); renderTable(); }
+
+function renderStats() {
+  const data = TPS.get();
+  const total = data.bank_sampah_mitra.length;
+  const aktif = data.bank_sampah_mitra.filter(x=>x.aktif).length;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-aktif').textContent = aktif;
+  document.getElementById('stat-nonaktif').textContent = total - aktif;
+}
+
+function renderTable() {
+  const data = TPS.get();
+  const q = (document.getElementById('search-input').value||'').toLowerCase();
+  const filterStatus = document.getElementById('filter-status').value;
+  const rows = data.bank_sampah_mitra.filter(r=>{
+    const matchStatus = filterStatus === '' || String(r.aktif) === filterStatus;
+    const matchQ = !q || r.nama.toLowerCase().includes(q) || (r.ketua||'').toLowerCase().includes(q);
+    return matchStatus && matchQ;
+  });
+
+  document.getElementById('tbl-body').innerHTML = rows.length === 0
+    ? `<tr><td colspan="8" class="text-center text-muted" style="padding:32px">Belum ada data</td></tr>`
+    : rows.map((r,i)=>`<tr>
+        <td class="text-muted">${i+1}</td>
+        <td class="font-mono text-sm">${r.id}</td>
+        <td class="fw-600">🏦 ${r.nama}</td>
+        <td>${r.ketua||'-'}</td>
+        <td class="text-muted text-sm">${r.alamat||'-'}</td>
+        <td class="font-mono text-sm">${r.telp||'-'}</td>
+        <td><span class="badge ${r.aktif?'badge-green':'badge-red'}">${r.aktif?'Aktif':'Nonaktif'}</span></td>
+        <td><div class="td-actions">
+          <button class="btn btn-ghost btn-xs" onclick="editData('${r.id}')">✏️</button>
+          <button class="btn btn-danger btn-xs" onclick="deleteData('${r.id}')">🗑️</button>
+        </div></td>
+      </tr>`).join('');
+}
+
+function openAdd() {
+  document.getElementById('modal-title').textContent = 'Tambah Bank Sampah Mitra';
+  ['edit-id','inp-nama','inp-ketua','inp-alamat','inp-telp'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('inp-aktif').value = 'true';
+  UI.openModal('modal-form');
+}
+
+function editData(id) {
+  const r = TPS.get().bank_sampah_mitra.find(x=>x.id===id);
+  if (!r) return;
+  document.getElementById('modal-title').textContent = 'Edit Bank Sampah Mitra';
+  document.getElementById('edit-id').value = r.id;
+  document.getElementById('inp-nama').value = r.nama;
+  document.getElementById('inp-ketua').value = r.ketua||'';
+  document.getElementById('inp-alamat').value = r.alamat||'';
+  document.getElementById('inp-telp').value = r.telp||'';
+  document.getElementById('inp-aktif').value = String(r.aktif);
+  UI.openModal('modal-form');
+}
+
+function saveData() {
+  const data = TPS.get();
+  const id = document.getElementById('edit-id').value;
+  const nama = document.getElementById('inp-nama').value.trim();
+  if (!nama) { UI.toast('Nama bank sampah wajib diisi','error'); return; }
+  const obj = {
+    nama, ketua: document.getElementById('inp-ketua').value,
+    alamat: document.getElementById('inp-alamat').value,
+    telp: document.getElementById('inp-telp').value,
+    aktif: document.getElementById('inp-aktif').value === 'true'
+  };
+  if (id) {
+    const idx = data.bank_sampah_mitra.findIndex(x=>x.id===id);
+    if (idx>-1) data.bank_sampah_mitra[idx] = {...data.bank_sampah_mitra[idx], ...obj};
+    UI.toast('Data diperbarui');
+  } else {
+    const kode = 'BS' + String(data.bank_sampah_mitra.length+1).padStart(3,'0');
+    data.bank_sampah_mitra.push({ id: kode, ...obj });
+    UI.toast('Bank sampah mitra ditambahkan');
+  }
+  TPS.save(); UI.closeModal('modal-form'); renderStats(); renderTable();
+}
+
+function deleteData(id) {
+  UI.confirm('Hapus bank sampah mitra ini?', ()=>{
+    const data = TPS.get();
+    data.bank_sampah_mitra = data.bank_sampah_mitra.filter(x=>x.id!==id);
+    TPS.save(); renderStats(); renderTable(); UI.toast('Dihapus','info');
+  });
+}
+</script>
+</body>
+</html>

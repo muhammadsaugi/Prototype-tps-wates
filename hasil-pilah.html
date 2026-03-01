@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hasil Pilah Sampah - TPS Kelurahan Wates</title>
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebar-placeholder"></div>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <div class="main-content">
+    <div id="topbar-placeholder"></div>
+
+    <div class="page-content">
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1>Hasil Pilah Sampah</h1>
+          <p>Input dan kelola hasil pemilahan sampah harian TPS</p>
+        </div>
+      </div>
+
+      <!-- Summary Stats -->
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
+        <div class="stat-card green">
+          <div class="stat-icon green">⚖️</div>
+          <div class="stat-body">
+            <div class="stat-value" id="stat-pilah-today">0 kg</div>
+            <div class="stat-label">Hasil Pilah Hari Ini</div>
+          </div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-icon blue">💰</div>
+          <div class="stat-body">
+            <div class="stat-value" id="stat-nilai-today">Rp 0</div>
+            <div class="stat-label">Nilai Pilahan Hari Ini</div>
+          </div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon orange">📊</div>
+          <div class="stat-body">
+            <div class="stat-value" id="stat-total-nilai">Rp 0</div>
+            <div class="stat-label">Total Nilai Keseluruhan</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Input Hasil Pilah -->
+      <div class="card mb-24">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📝 Form Input Hasil Pilah Sampah</div>
+            <div class="card-subtitle">Bisa input lebih dari 1 jenis sampah dalam 1 hari</div>
+          </div>
+        </div>
+
+        <div class="form-grid form-grid-2" style="margin-bottom:16px">
+          <div class="form-group">
+            <label class="form-label">Tanggal Pilah <span>*</span></label>
+            <input type="date" id="inp-tanggal" class="form-input" required>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Dynamic item rows -->
+        <div id="pilah-items-container" class="pilah-items"></div>
+
+        <button class="btn btn-outline btn-sm" style="margin-top:12px" onclick="addItem()">+ Tambah Item Sampah</button>
+
+        <!-- Grand Total -->
+        <div class="summary-box" id="summary-box">
+          <div>
+            <div class="label">Total Berat Keseluruhan</div>
+            <div class="value" id="total-berat">0 kg</div>
+          </div>
+          <div style="text-align:right">
+            <div class="label">Total Nilai Keseluruhan</div>
+            <div class="value" id="total-nilai">Rp 0</div>
+          </div>
+        </div>
+
+        <div class="form-actions" style="margin-top:16px">
+          <button class="btn btn-ghost" onclick="resetForm()">Reset Form</button>
+          <button class="btn btn-primary" onclick="saveAllItems()">💾 Simpan Hasil Pilah</button>
+        </div>
+      </div>
+
+      <!-- History Table -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Rekap Hasil Pilah Harian TPS</div>
+            <div class="card-subtitle">Semua data hasil pilah sampah</div>
+          </div>
+        </div>
+        <div class="filter-row">
+          <input type="month" id="filter-bulan" class="filter-input" onchange="renderTable()">
+          <select id="filter-jenis" class="filter-input" onchange="renderTable()">
+            <option value="">Semua Jenis</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="clearFilter()">Reset</button>
+        </div>
+
+        <!-- Rekap summary -->
+        <div class="rekap-summary" id="rekap-summary"></div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Tanggal</th>
+                <th>Jenis</th>
+                <th>Nama Sampah</th>
+                <th>Berat (kg)</th>
+                <th>Harga/kg</th>
+                <th>Total Harga</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal Edit Item -->
+<div class="modal-overlay" id="modal-edit">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Edit Hasil Pilah</div>
+      <button class="btn-close" onclick="UI.closeModal('modal-edit')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Tanggal</label>
+          <input type="date" id="edit-tanggal" class="form-input">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Jenis Sampah</label>
+          <select id="edit-jenis" class="form-select" onchange="editJenisChange()">
+            <option value="">-- Pilih Jenis --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nama Sampah</label>
+          <select id="edit-nama" class="form-select" onchange="editNamaChange()">
+            <option value="">-- Pilih Nama --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Berat (kg)</label>
+          <input type="number" id="edit-berat" class="form-input" min="0" step="0.1" oninput="recalcEdit()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Harga/kg</label>
+          <input type="text" id="edit-harga" class="form-input readonly" readonly>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Total Harga</label>
+          <input type="text" id="edit-total-harga" class="form-input readonly" readonly>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="UI.closeModal('modal-edit')">Batal</button>
+      <button class="btn btn-primary" onclick="saveEdit()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/admin.js"></script>
+<script>
+let itemCounter = 0;
+
+function pageInit() {
+  document.getElementById('inp-tanggal').value = TPS.today();
+  populateJenisFilter();
+  addItem(); // start with 1 item
+  renderTable();
+  renderStats();
+}
+
+function populateJenisFilter() {
+  const data = TPS.get();
+  const sel = document.getElementById('filter-jenis');
+  data.jenis_sampah.filter(j=>j.aktif).forEach(j=>{
+    const o = document.createElement('option');
+    o.value = j.id; o.textContent = j.nama;
+    sel.appendChild(o);
+  });
+}
+
+function renderStats() {
+  const data = TPS.get();
+  const today = TPS.today();
+  const pilahToday = data.hasil_pilah.filter(x=>x.tanggal===today).reduce((a,b)=>a+(b.berat_kg||0),0);
+  const nilaiToday = data.hasil_pilah.filter(x=>x.tanggal===today).reduce((a,b)=>a+(b.total_harga||0),0);
+  const totalNilai = data.hasil_pilah.reduce((a,b)=>a+(b.total_harga||0),0);
+  document.getElementById('stat-pilah-today').textContent = TPS.formatNumber(pilahToday)+' kg';
+  document.getElementById('stat-nilai-today').textContent = TPS.formatCurrency(nilaiToday);
+  document.getElementById('stat-total-nilai').textContent = TPS.formatCurrency(totalNilai);
+}
+
+function addItem() {
+  itemCounter++;
+  const data = TPS.get();
+  const container = document.getElementById('pilah-items-container');
+
+  const itemDiv = document.createElement('div');
+  itemDiv.className = 'pilah-item';
+  itemDiv.id = 'pilah-item-' + itemCounter;
+
+  // Build jenis options
+  const jenisOpts = data.jenis_sampah.filter(j=>j.aktif).map(j=>
+    `<option value="${j.id}">${j.nama}</option>`
+  ).join('');
+
+  itemDiv.innerHTML = `
+    <div class="pilah-item-header">
+      <span class="pilah-item-title">Item Sampah #${itemCounter}</span>
+      <button class="btn-remove-item" onclick="removeItem(${itemCounter})" title="Hapus item">✕</button>
+    </div>
+    <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr 1fr;gap:10px">
+      <div class="form-group">
+        <label class="form-label">Jenis Sampah <span>*</span></label>
+        <select class="form-select item-jenis" data-item="${itemCounter}" onchange="jenisChange(${itemCounter})">
+          <option value="">-- Pilih Jenis --</option>
+          ${jenisOpts}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nama Sampah <span>*</span></label>
+        <select class="form-select item-nama" id="nama-${itemCounter}" data-item="${itemCounter}" onchange="namaChange(${itemCounter})">
+          <option value="">-- Pilih Nama --</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Berat (kg) <span>*</span></label>
+        <input type="number" class="form-input item-berat" id="berat-${itemCounter}" data-item="${itemCounter}" min="0" step="0.1" placeholder="0.0" oninput="recalcItem(${itemCounter})">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Harga /kg</label>
+        <input type="text" class="form-input item-harga" id="harga-${itemCounter}" readonly placeholder="Rp 0">
+      </div>
+    </div>
+    <div style="margin-top:8px;display:flex;align-items:center;gap:10px">
+      <span style="font-size:12px;color:var(--text-muted)">Total Harga:</span>
+      <span class="harga-display item-total" id="total-${itemCounter}">Rp 0</span>
+    </div>
+  `;
+
+  container.appendChild(itemDiv);
+  recalcGrand();
+}
+
+function removeItem(n) {
+  const el = document.getElementById('pilah-item-' + n);
+  if (el) el.remove();
+  recalcGrand();
+}
+
+function jenisChange(n) {
+  const jenisId = document.querySelector(`[data-item="${n}"].item-jenis`).value;
+  const data = TPS.get();
+  const namaList = data.nama_sampah.filter(x=>x.jenis_id===jenisId && x.aktif);
+  const sel = document.getElementById('nama-'+n);
+  sel.innerHTML = '<option value="">-- Pilih Nama --</option>' +
+    namaList.map(x=>`<option value="${x.id}">${x.nama}</option>`).join('');
+  document.getElementById('harga-'+n).value = '';
+  document.getElementById('total-'+n).textContent = 'Rp 0';
+  recalcGrand();
+}
+
+function namaChange(n) {
+  const namaId = document.getElementById('nama-'+n).value;
+  const harga = TPS.getHargaByNamaId(namaId);
+  document.getElementById('harga-'+n).value = TPS.formatCurrency(harga);
+  recalcItem(n);
+}
+
+function recalcItem(n) {
+  const berat = parseFloat(document.getElementById('berat-'+n).value) || 0;
+  const hargaText = document.getElementById('harga-'+n).value;
+  const namaId = document.getElementById('nama-'+n).value;
+  const harga = TPS.getHargaByNamaId(namaId);
+  const total = berat * harga;
+  document.getElementById('total-'+n).textContent = TPS.formatCurrency(total);
+  recalcGrand();
+}
+
+function recalcGrand() {
+  let totalBerat = 0, totalNilai = 0;
+  document.querySelectorAll('.item-berat').forEach(el=>{
+    const n = el.dataset.item;
+    const berat = parseFloat(el.value) || 0;
+    const namaId = document.getElementById('nama-'+n)?.value;
+    const harga = namaId ? TPS.getHargaByNamaId(namaId) : 0;
+    totalBerat += berat;
+    totalNilai += berat * harga;
+  });
+  document.getElementById('total-berat').textContent = TPS.formatNumber(totalBerat) + ' kg';
+  document.getElementById('total-nilai').textContent = TPS.formatCurrency(totalNilai);
+}
+
+function saveAllItems() {
+  const tanggal = document.getElementById('inp-tanggal').value;
+  if (!tanggal) { UI.toast('Tanggal wajib diisi', 'error'); return; }
+
+  const data = TPS.get();
+  const items = document.querySelectorAll('.pilah-item');
+  let savedCount = 0;
+
+  items.forEach(function(item) {
+    const n = item.id.replace('pilah-item-','');
+    const namaId = document.getElementById('nama-'+n)?.value;
+    const berat = parseFloat(document.getElementById('berat-'+n)?.value) || 0;
+
+    if (!namaId || berat <= 0) return;
+
+    const harga = TPS.getHargaByNamaId(namaId);
+    const total_harga = berat * harga;
+
+    data.hasil_pilah.push({
+      id: TPS.genId('HP'),
+      tanggal, nama_id: namaId,
+      berat_kg: berat,
+      harga_per_kg: harga,
+      total_harga,
+      created_at: TPS.today()
+    });
+    savedCount++;
+  });
+
+  if (savedCount === 0) { UI.toast('Isi minimal 1 item sampah dengan benar', 'error'); return; }
+
+  TPS.save();
+  UI.toast(savedCount + ' item hasil pilah berhasil disimpan');
+  resetForm();
+  renderStats();
+  renderTable();
+}
+
+function resetForm() {
+  document.getElementById('inp-tanggal').value = TPS.today();
+  document.getElementById('pilah-items-container').innerHTML = '';
+  itemCounter = 0;
+  addItem();
+  recalcGrand();
+}
+
+function renderTable() {
+  const data = TPS.get();
+  const bulan = document.getElementById('filter-bulan').value;
+  const jenisId = document.getElementById('filter-jenis').value;
+
+  let rows = [...data.hasil_pilah].filter(r=>{
+    const matchBulan = !bulan || r.tanggal.startsWith(bulan);
+    let matchJenis = true;
+    if (jenisId) {
+      const nama = data.nama_sampah.find(x=>x.id===r.nama_id);
+      matchJenis = nama && nama.jenis_id === jenisId;
+    }
+    return matchBulan && matchJenis;
+  }).sort((a,b)=>b.tanggal.localeCompare(a.tanggal));
+
+  // Rekap summary
+  const totalBerat = rows.reduce((a,b)=>a+(b.berat_kg||0),0);
+  const totalNilai = rows.reduce((a,b)=>a+(b.total_harga||0),0);
+  document.getElementById('rekap-summary').innerHTML = `
+    <div class="rekap-sum-item"><div class="rekap-sum-label">Total Berat</div><div class="rekap-sum-value">${TPS.formatNumber(totalBerat)} kg</div></div>
+    <div class="rekap-sum-item"><div class="rekap-sum-label">Total Nilai</div><div class="rekap-sum-value">${TPS.formatCurrency(totalNilai)}</div></div>
+    <div class="rekap-sum-item"><div class="rekap-sum-label">Jumlah Transaksi</div><div class="rekap-sum-value">${rows.length}</div></div>
+  `;
+
+  document.getElementById('tbl-body').innerHTML = rows.length === 0
+    ? `<tr><td colspan="8" class="text-center text-muted" style="padding:32px">Belum ada data hasil pilah</td></tr>`
+    : rows.map((r,i)=>`
+      <tr>
+        <td class="text-muted">${i+1}</td>
+        <td class="fw-600">${TPS.formatDate(r.tanggal)}</td>
+        <td>${TPS.getJenisByNamaId(r.nama_id)}</td>
+        <td class="fw-600">${TPS.getNamaById(r.nama_id)}</td>
+        <td>${r.berat_kg} kg</td>
+        <td class="text-muted">${TPS.formatCurrency(r.harga_per_kg)}</td>
+        <td class="fw-bold text-green">${TPS.formatCurrency(r.total_harga)}</td>
+        <td><div class="td-actions">
+          <button class="btn btn-ghost btn-xs" onclick="editRow('${r.id}')">✏️</button>
+          <button class="btn btn-danger btn-xs" onclick="deleteRow('${r.id}')">🗑️</button>
+        </div></td>
+      </tr>`
+    ).join('');
+}
+
+function clearFilter() {
+  document.getElementById('filter-bulan').value = '';
+  document.getElementById('filter-jenis').value = '';
+  renderTable();
+}
+
+function editRow(id) {
+  const data = TPS.get();
+  const r = data.hasil_pilah.find(x=>x.id===id);
+  if (!r) return;
+
+  document.getElementById('edit-id').value = r.id;
+  document.getElementById('edit-tanggal').value = r.tanggal;
+  document.getElementById('edit-berat').value = r.berat_kg;
+
+  // Populate jenis select
+  const jenisEl = document.getElementById('edit-jenis');
+  jenisEl.innerHTML = '<option value="">-- Pilih Jenis --</option>' +
+    data.jenis_sampah.filter(j=>j.aktif).map(j=>`<option value="${j.id}">${j.nama}</option>`).join('');
+
+  const nama = data.nama_sampah.find(x=>x.id===r.nama_id);
+  if (nama) {
+    jenisEl.value = nama.jenis_id;
+    editJenisChange();
+    setTimeout(()=>{
+      document.getElementById('edit-nama').value = r.nama_id;
+      editNamaChange();
+      document.getElementById('edit-berat').value = r.berat_kg;
+      recalcEdit();
+    }, 50);
+  }
+  UI.openModal('modal-edit');
+}
+
+function editJenisChange() {
+  const data = TPS.get();
+  const jenisId = document.getElementById('edit-jenis').value;
+  const namaList = data.nama_sampah.filter(x=>x.jenis_id===jenisId && x.aktif);
+  document.getElementById('edit-nama').innerHTML = '<option value="">-- Pilih Nama --</option>' +
+    namaList.map(x=>`<option value="${x.id}">${x.nama}</option>`).join('');
+  document.getElementById('edit-harga').value = '';
+  document.getElementById('edit-total-harga').value = '';
+}
+
+function editNamaChange() {
+  const namaId = document.getElementById('edit-nama').value;
+  const harga = TPS.getHargaByNamaId(namaId);
+  document.getElementById('edit-harga').value = TPS.formatCurrency(harga);
+  recalcEdit();
+}
+
+function recalcEdit() {
+  const namaId = document.getElementById('edit-nama').value;
+  const berat = parseFloat(document.getElementById('edit-berat').value) || 0;
+  const harga = TPS.getHargaByNamaId(namaId);
+  document.getElementById('edit-total-harga').value = TPS.formatCurrency(berat * harga);
+}
+
+function saveEdit() {
+  const data = TPS.get();
+  const id = document.getElementById('edit-id').value;
+  const idx = data.hasil_pilah.findIndex(x=>x.id===id);
+  if (idx < 0) return;
+  const namaId = document.getElementById('edit-nama').value;
+  const berat = parseFloat(document.getElementById('edit-berat').value) || 0;
+  const harga = TPS.getHargaByNamaId(namaId);
+  if (!namaId || berat <= 0) { UI.toast('Isi semua field dengan benar', 'error'); return; }
+  data.hasil_pilah[idx] = {
+    ...data.hasil_pilah[idx],
+    tanggal: document.getElementById('edit-tanggal').value,
+    nama_id: namaId, berat_kg: berat, harga_per_kg: harga,
+    total_harga: berat * harga
+  };
+  TPS.save();
+  UI.closeModal('modal-edit');
+  renderStats();
+  renderTable();
+  UI.toast('Data berhasil diperbarui');
+}
+
+function deleteRow(id) {
+  UI.confirm('Hapus data ini?', function() {
+    const data = TPS.get();
+    data.hasil_pilah = data.hasil_pilah.filter(x=>x.id!==id);
+    TPS.save();
+    renderStats();
+    renderTable();
+    UI.toast('Data berhasil dihapus', 'info');
+  });
+}
+</script>
+</body>
+</html>

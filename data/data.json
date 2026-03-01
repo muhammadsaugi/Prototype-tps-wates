@@ -1,0 +1,93 @@
+{
+  "info_tps": {
+    "nama": "TPS Kelurahan Wates",
+    "kelurahan": "Wates",
+    "kota": "Mojokerto",
+    "alamat": "Jl. Wates Raya No. 1, Kelurahan Wates, Kota Mojokerto",
+    "telepon": "0821-XXXXXX",
+    "email": "tps.wates@mojokerto.go.id",
+    "jam_operasional": "06:00 - 14:00 WIB",
+    "kepala_tps": "Ibu ......",
+    "deskripsi": "TPS Kelurahan Wates merupakan tempat penampungan sementara sampah yang melayani warga Kelurahan Wates, Kota Mojokerto. Kami berkomitmen untuk mengelola sampah secara bijak demi lingkungan yang bersih dan sehat.",
+    "berdiri_sejak": "2019"
+  },
+  "jenis_sampah": [
+    {"id": "JS001", "nama": "Plastik", "warna": "#3B82F6", "aktif": true},
+    {"id": "JS002", "nama": "Kertas", "warna": "#F59E0B", "aktif": true},
+    {"id": "JS003", "nama": "Kaca", "warna": "#06B6D4", "aktif": true},
+    {"id": "JS004", "nama": "Logam", "warna": "#6B7280", "aktif": true},
+    {"id": "JS005", "nama": "Organik", "warna": "#10B981", "aktif": true},
+    {"id": "JS006", "nama": "Elektronik", "warna": "#8B5CF6", "aktif": true}
+  ],
+  "nama_sampah": [
+    {"id": "NS001", "jenis_id": "JS001", "nama": "Botol Plastik", "aktif": true},
+    {"id": "NS002", "jenis_id": "JS001", "nama": "Kantong Plastik", "aktif": true},
+    {"id": "NS003", "jenis_id": "JS001", "nama": "Ember Plastik", "aktif": true},
+    {"id": "NS004", "jenis_id": "JS001", "nama": "Pipa PVC", "aktif": true},
+    {"id": "NS005", "jenis_id": "JS002", "nama": "Kardus", "aktif": true},
+    {"id": "NS006", "jenis_id": "JS002", "nama": "Koran", "aktif": true},
+    {"id": "NS007", "jenis_id": "JS002", "nama": "Buku Bekas", "aktif": true},
+    {"id": "NS008", "jenis_id": "JS003", "nama": "Botol Kaca", "aktif": true},
+    {"id": "NS009", "jenis_id": "JS003", "nama": "Pecahan Kaca", "aktif": true},
+    {"id": "NS010", "jenis_id": "JS004", "nama": "Besi Tua", "aktif": true},
+    {"id": "NS011", "jenis_id": "JS004", "nama": "Aluminium", "aktif": true},
+    {"id": "NS012", "jenis_id": "JS004", "nama": "Tembaga", "aktif": true},
+    {"id": "NS013", "jenis_id": "JS005", "nama": "Sisa Makanan", "aktif": true},
+    {"id": "NS014", "jenis_id": "JS005", "nama": "Daun & Ranting", "aktif": true},
+    {"id": "NS015", "jenis_id": "JS006", "nama": "Handphone Rusak", "aktif": true},
+    {"id": "NS016", "jenis_id": "JS006", "nama": "Kabel Listrik", "aktif": true}
+  ],
+  "harga_sampah": [
+    {"id": "HS001", "nama_id": "NS001", "harga_per_kg": 3000, "satuan": "kg", "aktif": true},
+    {"id": "HS002", "nama_id": "NS002", "harga_per_kg": 500, "satuan": "kg", "aktif": true},
+    {"id": "HS003", "nama_id": "NS003", "harga_per_kg": 1500, "satuan": "kg", "aktif": true},
+    {"id": "HS004", "nama_id": "NS004", "harga_per_kg": 2000, "satuan": "kg", "aktif": true},
+    {"id": "HS005", "nama_id": "NS005", "harga_per_kg": 1200, "satuan": "kg", "aktif": true},
+    {"id": "HS006", "nama_id": "NS006", "harga_per_kg": 800, "satuan": "kg", "aktif": true},
+    {"id": "HS007", "nama_id": "NS007", "harga_per_kg": 700, "satuan": "kg", "aktif": true},
+    {"id": "HS008", "nama_id": "NS008", "harga_per_kg": 500, "satuan": "kg", "aktif": true},
+    {"id": "HS009", "nama_id": "NS009", "harga_per_kg": 200, "satuan": "kg", "aktif": true},
+    {"id": "HS010", "nama_id": "NS010", "harga_per_kg": 2500, "satuan": "kg", "aktif": true},
+    {"id": "HS011", "nama_id": "NS011", "harga_per_kg": 12000, "satuan": "kg", "aktif": true},
+    {"id": "HS012", "nama_id": "NS012", "harga_per_kg": 50000, "satuan": "kg", "aktif": true},
+    {"id": "HS013", "nama_id": "NS013", "harga_per_kg": 100, "satuan": "kg", "aktif": true},
+    {"id": "HS014", "nama_id": "NS014", "harga_per_kg": 50, "satuan": "kg", "aktif": true},
+    {"id": "HS015", "nama_id": "NS015", "harga_per_kg": 5000, "satuan": "kg", "aktif": true},
+    {"id": "HS016", "nama_id": "NS016", "harga_per_kg": 8000, "satuan": "kg", "aktif": true}
+  ],
+  "bank_sampah_mitra": [
+    {"id": "BS001", "nama": "Bank Sampah Mawar", "alamat": "Jl. Mawar No. 5, Wates", "ketua": "Ibu Siti Aminah", "telp": "081234567890", "aktif": true},
+    {"id": "BS002", "nama": "Bank Sampah Melati", "alamat": "Jl. Melati No. 12, Wates", "ketua": "Bpk. Ahmad Fauzi", "telp": "082345678901", "aktif": true},
+    {"id": "BS003", "nama": "Bank Sampah Kenanga", "alamat": "Jl. Kenanga Blok C, Wates", "ketua": "Ibu Rahayu", "telp": "083456789012", "aktif": true},
+    {"id": "BS004", "nama": "Bank Sampah Dahlia", "alamat": "Jl. Dahlia No. 3, Wates", "ketua": "Bpk. Hendra W", "telp": "084567890123", "aktif": false},
+    {"id": "BS005", "nama": "Bank Sampah Anggrek", "alamat": "RT 02 RW 05, Wates", "ketua": "Ibu Dewi Lestari", "telp": "085678901234", "aktif": true}
+  ],
+  "tps_masuk": [
+    {"id": "TM001", "tanggal": "2026-03-01", "total_kg": 1200, "keterangan": "Pengangkutan pagi dari truk", "created_at": "2026-03-01"},
+    {"id": "TM002", "tanggal": "2026-02-28", "total_kg": 980, "keterangan": "Pengangkutan sore", "created_at": "2026-02-28"},
+    {"id": "TM003", "tanggal": "2026-02-27", "total_kg": 1100, "keterangan": "Normal", "created_at": "2026-02-27"},
+    {"id": "TM004", "tanggal": "2026-02-26", "total_kg": 850, "keterangan": "Libur sebagian petugas", "created_at": "2026-02-26"},
+    {"id": "TM005", "tanggal": "2026-02-25", "total_kg": 1350, "keterangan": "Hari pasar tambah volume", "created_at": "2026-02-25"}
+  ],
+  "hasil_pilah": [
+    {"id": "HP001", "tanggal": "2026-03-01", "nama_id": "NS001", "berat_kg": 45.5, "harga_per_kg": 3000, "total_harga": 136500, "created_at": "2026-03-01"},
+    {"id": "HP002", "tanggal": "2026-03-01", "nama_id": "NS005", "berat_kg": 62.0, "harga_per_kg": 1200, "total_harga": 74400, "created_at": "2026-03-01"},
+    {"id": "HP003", "tanggal": "2026-03-01", "nama_id": "NS010", "berat_kg": 15.0, "harga_per_kg": 2500, "total_harga": 37500, "created_at": "2026-03-01"},
+    {"id": "HP004", "tanggal": "2026-02-28", "nama_id": "NS001", "berat_kg": 38.0, "harga_per_kg": 3000, "total_harga": 114000, "created_at": "2026-02-28"},
+    {"id": "HP005", "tanggal": "2026-02-28", "nama_id": "NS006", "berat_kg": 25.5, "harga_per_kg": 800, "total_harga": 20400, "created_at": "2026-02-28"},
+    {"id": "HP006", "tanggal": "2026-02-27", "nama_id": "NS011", "berat_kg": 8.2, "harga_per_kg": 12000, "total_harga": 98400, "created_at": "2026-02-27"}
+  ],
+  "rekap_bank_sampah": [
+    {"id": "RBS001", "tanggal": "2026-03-01", "bank_id": "BS001", "nama_id": "NS001", "berat_kg": 20.5, "harga_per_kg": 3000, "total_harga": 61500},
+    {"id": "RBS002", "tanggal": "2026-03-01", "bank_id": "BS002", "nama_id": "NS005", "berat_kg": 35.0, "harga_per_kg": 1200, "total_harga": 42000},
+    {"id": "RBS003", "tanggal": "2026-02-28", "bank_id": "BS003", "nama_id": "NS010", "berat_kg": 12.0, "harga_per_kg": 2500, "total_harga": 30000}
+  ],
+  "galeri": [
+    {"id": "G001", "judul": "Kegiatan Pilah Sampah", "deskripsi": "Petugas melakukan pemilahan sampah organik dan anorganik", "tanggal": "2026-03-01", "url_foto": "https://picsum.photos/seed/tps1/600/400"},
+    {"id": "G002", "judul": "Sosialisasi Warga", "deskripsi": "Sosialisasi pengelolaan sampah kepada warga Kelurahan Wates", "tanggal": "2026-02-20", "url_foto": "https://picsum.photos/seed/tps2/600/400"},
+    {"id": "G003", "judul": "Pengolahan Kompos", "deskripsi": "Pengolahan sampah organik menjadi kompos", "tanggal": "2026-02-15", "url_foto": "https://picsum.photos/seed/tps3/600/400"},
+    {"id": "G004", "judul": "Petugas TPS", "deskripsi": "Tim petugas TPS Kelurahan Wates yang berdedikasi", "tanggal": "2026-02-10", "url_foto": "https://picsum.photos/seed/tps4/600/400"},
+    {"id": "G005", "judul": "Kendaraan Pengangkut", "deskripsi": "Armada kendaraan pengangkut sampah TPS Wates", "tanggal": "2026-01-25", "url_foto": "https://picsum.photos/seed/tps5/600/400"},
+    {"id": "G006", "judul": "Bank Sampah Mitra", "deskripsi": "Kerjasama dengan bank sampah unit di wilayah binaan", "tanggal": "2026-01-15", "url_foto": "https://picsum.photos/seed/tps6/600/400"}
+  ]
+}

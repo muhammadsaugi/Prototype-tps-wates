@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sampah Masuk TPS - TPS Kelurahan Wates</title>
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebar-placeholder"></div>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <div class="main-content">
+    <div id="topbar-placeholder"></div>
+
+    <div class="page-content">
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1>Sampah Masuk TPS</h1>
+          <p>Catat volume sampah yang masuk ke TPS setiap harinya</p>
+        </div>
+        <div class="page-header-actions">
+          <button class="btn btn-primary" onclick="UI.openModal('modal-tambah')">+ Input Sampah Masuk</button>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px">
+        <div class="stat-card green">
+          <div class="stat-icon green">🚛</div>
+          <div class="stat-body">
+            <div class="stat-value" id="stat-today">0 kg</div>
+            <div class="stat-label">Hari Ini</div>
+          </div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-icon blue">📅</div>
+          <div class="stat-body">
+            <div class="stat-value" id="stat-month">0 kg</div>
+            <div class="stat-label">Bulan Ini</div>
+          </div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon orange">📊</div>
+          <div class="stat-body">
+            <div class="stat-value" id="stat-total">0 kg</div>
+            <div class="stat-label">Total Keseluruhan</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter & Table -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Riwayat Sampah Masuk TPS</div>
+            <div class="card-subtitle">Data harian volume sampah masuk</div>
+          </div>
+        </div>
+        <div class="filter-row">
+          <input type="month" id="filter-bulan" class="filter-input" onchange="filterTable()">
+          <input type="text" placeholder="Cari keterangan..." id="filter-cari" class="filter-input" oninput="filterTable()">
+          <button class="btn btn-ghost btn-sm" onclick="clearFilter()">Reset</button>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Tanggal</th>
+                <th>Total Sampah Masuk</th>
+                <th>Keterangan</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-body"></tbody>
+          </table>
+        </div>
+        <div id="tbl-empty" class="empty-state hidden">
+          <div class="icon">🚛</div>
+          <p>Belum ada data sampah masuk</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal Tambah/Edit -->
+<div class="modal-overlay" id="modal-tambah">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Input Sampah Masuk TPS</div>
+      <button class="btn-close" onclick="UI.closeModal('modal-tambah')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Tanggal <span>*</span></label>
+          <input type="date" id="inp-tanggal" class="form-input" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Total Sampah Masuk (kg) <span>*</span></label>
+          <input type="number" id="inp-total" class="form-input" placeholder="Contoh: 1000" min="0" step="0.1" required>
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label class="form-label">Keterangan</label>
+          <textarea id="inp-keterangan" class="form-textarea" placeholder="Keterangan tambahan..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="UI.closeModal('modal-tambah')">Batal</button>
+      <button class="btn btn-primary" onclick="saveData()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/admin.js"></script>
+<script>
+let filteredData = [];
+
+function pageInit() {
+  document.getElementById('inp-tanggal').value = TPS.today();
+  renderStats();
+  renderTable();
+}
+
+function renderStats() {
+  const data = TPS.get();
+  const today = TPS.today();
+  const month = today.slice(0,7);
+  const todayTotal = data.tps_masuk.filter(x=>x.tanggal===today).reduce((a,b)=>a+(b.total_kg||0),0);
+  const monthTotal = data.tps_masuk.filter(x=>x.tanggal.startsWith(month)).reduce((a,b)=>a+(b.total_kg||0),0);
+  const total = data.tps_masuk.reduce((a,b)=>a+(b.total_kg||0),0);
+  document.getElementById('stat-today').textContent = TPS.formatNumber(todayTotal)+' kg';
+  document.getElementById('stat-month').textContent = TPS.formatNumber(monthTotal)+' kg';
+  document.getElementById('stat-total').textContent = TPS.formatNumber(total)+' kg';
+}
+
+function renderTable() {
+  const data = TPS.get();
+  const bulan = document.getElementById('filter-bulan').value;
+  const cari = (document.getElementById('filter-cari').value||'').toLowerCase();
+
+  filteredData = [...data.tps_masuk].filter(r => {
+    const matchBulan = !bulan || r.tanggal.startsWith(bulan);
+    const matchCari = !cari || (r.keterangan||'').toLowerCase().includes(cari) || r.tanggal.includes(cari);
+    return matchBulan && matchCari;
+  }).sort((a,b)=>b.tanggal.localeCompare(a.tanggal));
+
+  const tbody = document.getElementById('tbl-body');
+  const empty = document.getElementById('tbl-empty');
+
+  if (filteredData.length === 0) {
+    tbody.innerHTML = '';
+    empty.classList.remove('hidden');
+  } else {
+    empty.classList.add('hidden');
+    tbody.innerHTML = filteredData.map((r,i)=>
+      `<tr>
+        <td class="text-muted">${i+1}</td>
+        <td class="fw-600">${TPS.formatDate(r.tanggal)}</td>
+        <td><span class="badge badge-green fw-bold">${TPS.formatNumber(r.total_kg)} kg</span></td>
+        <td class="text-muted">${r.keterangan||'-'}</td>
+        <td><div class="td-actions">
+          <button class="btn btn-ghost btn-xs" onclick="editData('${r.id}')">✏️ Edit</button>
+          <button class="btn btn-danger btn-xs" onclick="deleteData('${r.id}')">🗑️</button>
+        </div></td>
+      </tr>`
+    ).join('');
+  }
+}
+
+function filterTable() { renderTable(); }
+
+function clearFilter() {
+  document.getElementById('filter-bulan').value = '';
+  document.getElementById('filter-cari').value = '';
+  renderTable();
+}
+
+function saveData() {
+  const id = document.getElementById('edit-id').value;
+  const tanggal = document.getElementById('inp-tanggal').value;
+  const total = parseFloat(document.getElementById('inp-total').value);
+  const ket = document.getElementById('inp-keterangan').value;
+
+  if (!tanggal) { UI.toast('Tanggal wajib diisi', 'error'); return; }
+  if (!total || total <= 0) { UI.toast('Total sampah masuk wajib diisi dan > 0', 'error'); return; }
+
+  const data = TPS.get();
+
+  if (id) {
+    const idx = data.tps_masuk.findIndex(x=>x.id===id);
+    if (idx > -1) {
+      data.tps_masuk[idx] = { ...data.tps_masuk[idx], tanggal, total_kg: total, keterangan: ket };
+      UI.toast('Data berhasil diperbarui');
+    }
+  } else {
+    data.tps_masuk.push({
+      id: TPS.genId('TM'),
+      tanggal, total_kg: total, keterangan: ket,
+      created_at: TPS.today()
+    });
+    UI.toast('Data sampah masuk berhasil ditambahkan');
+  }
+
+  TPS.save();
+  UI.closeModal('modal-tambah');
+  resetForm();
+  renderStats();
+  renderTable();
+}
+
+function editData(id) {
+  const data = TPS.get();
+  const r = data.tps_masuk.find(x=>x.id===id);
+  if (!r) return;
+  document.getElementById('modal-title').textContent = 'Edit Sampah Masuk TPS';
+  document.getElementById('edit-id').value = r.id;
+  document.getElementById('inp-tanggal').value = r.tanggal;
+  document.getElementById('inp-total').value = r.total_kg;
+  document.getElementById('inp-keterangan').value = r.keterangan||'';
+  UI.openModal('modal-tambah');
+}
+
+function deleteData(id) {
+  UI.confirm('Hapus data ini?', function() {
+    const data = TPS.get();
+    data.tps_masuk = data.tps_masuk.filter(x=>x.id!==id);
+    TPS.save();
+    renderStats();
+    renderTable();
+    UI.toast('Data berhasil dihapus', 'info');
+  });
+}
+
+function resetForm() {
+  document.getElementById('modal-title').textContent = 'Input Sampah Masuk TPS';
+  document.getElementById('edit-id').value = '';
+  document.getElementById('inp-tanggal').value = TPS.today();
+  document.getElementById('inp-total').value = '';
+  document.getElementById('inp-keterangan').value = '';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  document.getElementById('modal-tambah').addEventListener('click', function(e) {
+    if (e.target === this) { UI.closeModal('modal-tambah'); resetForm(); }
+  });
+});
+</script>
+</body>
+</html>

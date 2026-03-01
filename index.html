@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TPS Kelurahan Wates - Bersama Jaga Kebersihan Lingkungan</title>
+  <link rel="stylesheet" href="assets/css/user.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a href="index.html" class="nav-brand">
+      <div class="nav-brand-icon">♻️</div>
+      <div class="nav-brand-text">
+        <div class="name">TPS Kel. Wates</div>
+        <div class="sub">Kota Mojokerto</div>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">Beranda</a></li>
+      <li><a href="profil.html">Profil TPS</a></li>
+      <li><a href="data-sampah.html">Data Sampah</a></li>
+      <li><a href="data-bank-sampah.html">Bank Sampah</a></li>
+      <li><a href="galeri.html">Galeri</a></li>
+      <li><a href="admin.html" class="nav-cta">⚙️ Admin</a></li>
+    </ul>
+    <button class="nav-hamburger" onclick="toggleMobile()">☰</button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobile-menu">
+  <a href="index.html">🏠 Beranda</a>
+  <a href="profil.html">🏢 Profil TPS</a>
+  <a href="data-sampah.html">📊 Data Sampah</a>
+  <a href="data-bank-sampah.html">🏦 Bank Sampah</a>
+  <a href="galeri.html">🖼️ Galeri</a>
+  <a href="admin.html" style="color:var(--green-500);font-weight:700">⚙️ Admin Panel</a>
+</div>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-container">
+      <div class="hero-content">
+        <div class="hero-badge fade-up fade-up-1">♻️ Beroperasi Sejak 2019</div>
+        <h1 class="hero-title fade-up fade-up-2">
+          Bersama Kita<br>
+          Jaga <span class="highlight">Kebersihan</span><br>
+          Lingkungan
+        </h1>
+        <p class="hero-desc fade-up fade-up-3">
+          TPS Kelurahan Wates hadir untuk mengelola sampah secara bertanggung jawab. Kami melayani pengangkutan, pemilahan, dan pengelolaan sampah demi lingkungan Wates yang bersih dan sehat.
+        </p>
+        <div class="hero-buttons fade-up fade-up-4">
+          <a href="data-sampah.html" class="btn-hero-primary">📊 Lihat Data Sampah</a>
+          <a href="profil.html" class="btn-hero-outline">Tentang Kami</a>
+        </div>
+      </div>
+
+      <div class="hero-stats-panel fade-up fade-up-3">
+        <div class="hero-stat-item">
+          <div class="hero-stat-icon">🚛</div>
+          <div class="hero-stat-body">
+            <div class="hero-stat-value" id="stat-masuk">-</div>
+            <div class="hero-stat-label">Total Sampah Masuk TPS (kg)</div>
+          </div>
+        </div>
+        <div class="hero-stat-item">
+          <div class="hero-stat-icon">⚖️</div>
+          <div class="hero-stat-body">
+            <div class="hero-stat-value" id="stat-pilah">-</div>
+            <div class="hero-stat-label">Total Hasil Pilahan (kg)</div>
+          </div>
+        </div>
+        <div class="hero-stat-item">
+          <div class="hero-stat-icon">🏦</div>
+          <div class="hero-stat-body">
+            <div class="hero-stat-value" id="stat-bank">-</div>
+            <div class="hero-stat-label">Bank Sampah Mitra</div>
+          </div>
+        </div>
+        <div class="hero-stat-item">
+          <div class="hero-stat-icon">🏷️</div>
+          <div class="hero-stat-body">
+            <div class="hero-stat-value" id="stat-jenis">-</div>
+            <div class="hero-stat-label">Jenis Sampah Dikelola</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS STRIP -->
+  <section class="stats-strip">
+    <div class="container">
+      <div class="stats-strip-grid">
+        <div class="strip-stat">
+          <span class="strip-stat-value" id="strip-masuk">0</span>
+          <div class="strip-stat-label">Kg Sampah Masuk</div>
+        </div>
+        <div class="strip-stat">
+          <span class="strip-stat-value" id="strip-pilah">0</span>
+          <div class="strip-stat-label">Kg Hasil Pilahan</div>
+        </div>
+        <div class="strip-stat">
+          <span class="strip-stat-value" id="strip-bank">0</span>
+          <div class="strip-stat-label">Bank Sampah Mitra</div>
+        </div>
+        <div class="strip-stat">
+          <span class="strip-stat-value" id="strip-nilai">0</span>
+          <div class="strip-stat-label">Nilai Pilahan (Rp)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAYANAN -->
+  <section class="section">
+    <div class="container">
+      <div class="section-label">♻️ Layanan Kami</div>
+      <h2 class="section-title">Pengelolaan Sampah<br><span>Profesional & Bertanggung Jawab</span></h2>
+      <p class="section-sub">Kami hadir dengan berbagai layanan pengelolaan sampah untuk menjaga kebersihan dan nilai ekonomi dari sampah yang ada.</p>
+
+      <div class="card-grid">
+        <div class="info-card">
+          <div class="card-icon-wrap">🚛</div>
+          <div class="card-title">Pengangkutan Sampah</div>
+          <div class="card-body">Layanan pengangkutan sampah rutin dari sumber ke TPS setiap hari kerja. Memastikan kebersihan lingkungan terjaga dengan baik.</div>
+        </div>
+        <div class="info-card">
+          <div class="card-icon-wrap">⚖️</div>
+          <div class="card-title">Pemilahan Sampah</div>
+          <div class="card-body">Pemilahan sampah organik dan anorganik secara sistematis oleh petugas terlatih untuk memaksimalkan nilai ekonomi sampah.</div>
+        </div>
+        <div class="info-card">
+          <div class="card-icon-wrap">🌱</div>
+          <div class="card-title">Pengolahan Organik</div>
+          <div class="card-body">Sampah organik diolah menjadi kompos yang bermanfaat bagi pertanian dan penghijauan lingkungan sekitar.</div>
+        </div>
+        <div class="info-card">
+          <div class="card-icon-wrap">🤝</div>
+          <div class="card-title">Kemitraan Bank Sampah</div>
+          <div class="card-body">Bermitra dengan bank sampah unit di seluruh wilayah Kelurahan Wates untuk memperluas jangkauan pengelolaan sampah.</div>
+        </div>
+        <div class="info-card">
+          <div class="card-icon-wrap">📊</div>
+          <div class="card-title">Data Transparan</div>
+          <div class="card-body">Menyediakan data dan informasi pengelolaan sampah secara transparan dan dapat diakses oleh seluruh warga.</div>
+        </div>
+        <div class="info-card">
+          <div class="card-icon-wrap">📚</div>
+          <div class="card-title">Edukasi Lingkungan</div>
+          <div class="card-body">Program sosialisasi dan edukasi pengelolaan sampah kepada warga untuk membangun kesadaran bersama.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DATA SAMPAH PREVIEW -->
+  <section class="section data-section">
+    <div class="container">
+      <div class="section-label">📊 Data Terkini</div>
+      <h2 class="section-title">Statistik Pengelolaan<br><span>Sampah TPS Wates</span></h2>
+
+      <div class="data-cards">
+        <div class="data-card">
+          <div class="data-card-header">
+            <div class="data-card-title">Sampah Masuk 5 Hari Terakhir</div>
+            <a href="data-sampah.html" style="font-size:12px;color:var(--green-500);font-weight:600">Lihat Semua →</a>
+          </div>
+          <div class="data-list" id="data-masuk-list"></div>
+        </div>
+
+        <div class="data-card">
+          <div class="data-card-header">
+            <div class="data-card-title">Hasil Pilah per Jenis</div>
+            <a href="data-sampah.html" style="font-size:12px;color:var(--green-500);font-weight:600">Lihat Semua →</a>
+          </div>
+          <div class="data-list" id="data-pilah-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALERI PREVIEW -->
+  <section class="section">
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:40px;flex-wrap:wrap;gap:16px">
+        <div>
+          <div class="section-label">📸 Dokumentasi</div>
+          <h2 class="section-title" style="margin-bottom:0">Kegiatan <span>TPS Wates</span></h2>
+        </div>
+        <a href="galeri.html" class="btn-pub btn-pub-outline">Lihat Semua Foto</a>
+      </div>
+      <div class="galeri-masonry" id="galeri-preview"></div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section style="background: linear-gradient(135deg,#1e3820,#2d5a1e);padding:72px 0;text-align:center">
+    <div class="container">
+      <div style="font-size:13px;color:rgba(255,255,255,0.6);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:16px;font-weight:700">Jadwal Operasional</div>
+      <h2 style="font-family:var(--font-display);font-size:36px;font-weight:800;color:#fff;margin-bottom:16px">Senin – Sabtu, 06:00 – 14:00 WIB</h2>
+      <p style="color:rgba(255,255,255,0.65);font-size:15px;margin-bottom:32px">TPS Kelurahan Wates siap melayani pengangkutan dan pemilahan sampah setiap hari kerja</p>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+        <a href="profil.html" class="btn-hero-primary">📍 Lokasi & Kontak</a>
+        <a href="data-bank-sampah.html" class="btn-hero-outline">🏦 Bank Sampah Mitra</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="name">TPS Kelurahan Wates</div>
+        <p>Tempat Penampungan Sementara Kelurahan Wates, Kota Mojokerto. Berkomitmen menjaga kebersihan lingkungan demi kualitas hidup masyarakat yang lebih baik.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Navigasi</h4>
+        <ul>
+          <li><a href="index.html">Beranda</a></li>
+          <li><a href="profil.html">Profil TPS</a></li>
+          <li><a href="data-sampah.html">Data Sampah</a></li>
+          <li><a href="data-bank-sampah.html">Bank Sampah</a></li>
+          <li><a href="galeri.html">Galeri</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>Kontak</h4>
+        <ul>
+          <li><a href="#">📍 Jl. Wates Raya No. 1</a></li>
+          <li><a href="#">📞 0321-XXXXXX</a></li>
+          <li><a href="#">✉️ tps.wates@mojokerto.go.id</a></li>
+          <li><a href="#">⏰ Senin–Sabtu, 06:00–14:00</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © 2026 TPS Kelurahan Wates, Kota Mojokerto. Hak cipta dilindungi.
+    </div>
+  </div>
+</footer>
+
+<script>
+function toggleMobile() {
+  document.getElementById('mobile-menu').classList.toggle('open');
+}
+
+// Load data from localStorage / fallback
+async function loadAndRender() {
+  let data = null;
+  try {
+    const raw = localStorage.getItem('tps_wates_data');
+    if (raw) { data = JSON.parse(raw); }
+    else {
+      const resp = await fetch('data/data.json');
+      data = await resp.json();
+    }
+  } catch(e) { console.warn('Data load failed'); return; }
+
+  if (!data) return;
+
+  function fmtNum(n) { return Number(n).toLocaleString('id-ID'); }
+  function fmtDate(d) {
+    if (!d) return '-';
+    return new Date(d+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
+  }
+
+  const totalMasuk = data.tps_masuk.reduce((a,b)=>a+(b.total_kg||0),0);
+  const totalPilah = data.hasil_pilah.reduce((a,b)=>a+(b.berat_kg||0),0);
+  const totalNilai = data.hasil_pilah.reduce((a,b)=>a+(b.total_harga||0),0);
+  const activeBank = data.bank_sampah_mitra.filter(x=>x.aktif).length;
+  const totalJenis = data.jenis_sampah.filter(x=>x.aktif).length;
+
+  // Hero stats
+  document.getElementById('stat-masuk').textContent = fmtNum(totalMasuk)+' kg';
+  document.getElementById('stat-pilah').textContent = fmtNum(totalPilah)+' kg';
+  document.getElementById('stat-bank').textContent = activeBank;
+  document.getElementById('stat-jenis').textContent = totalJenis;
+
+  // Strip
+  document.getElementById('strip-masuk').textContent = fmtNum(totalMasuk);
+  document.getElementById('strip-pilah').textContent = fmtNum(totalPilah);
+  document.getElementById('strip-bank').textContent = activeBank;
+  document.getElementById('strip-nilai').textContent = fmtNum(totalNilai);
+
+  // Data masuk list
+  const recent5 = [...data.tps_masuk].sort((a,b)=>b.tanggal.localeCompare(a.tanggal)).slice(0,5);
+  const maxMasuk = Math.max(...recent5.map(x=>x.total_kg),1);
+  document.getElementById('data-masuk-list').innerHTML = recent5.map(r=>`
+    <div class="data-item">
+      <div class="data-item-bar-wrap">
+        <div class="data-item-label">
+          <span>${fmtDate(r.tanggal)}</span>
+          <span style="font-weight:700;color:var(--green-500)">${fmtNum(r.total_kg)} kg</span>
+        </div>
+        <div class="data-bar"><div class="data-bar-fill" style="width:${r.total_kg/maxMasuk*100}%;background:var(--green-400)"></div></div>
+      </div>
+    </div>
+  `).join('') || '<div style="color:var(--text-muted);font-size:13px">Belum ada data</div>';
+
+  // Data pilah by jenis
+  const jenisMap = {};
+  data.hasil_pilah.forEach(hp=>{
+    const nama = data.nama_sampah.find(x=>x.id===hp.nama_id);
+    if (!nama) return;
+    const jenis = data.jenis_sampah.find(x=>x.id===nama.jenis_id);
+    const jenisNama = jenis?.nama || 'Lainnya';
+    const warna = jenis?.warna || '#16a34a';
+    if (!jenisMap[jenisNama]) jenisMap[jenisNama] = { total: 0, warna };
+    jenisMap[jenisNama].total += (hp.berat_kg||0);
+  });
+
+  const jenisEntries = Object.entries(jenisMap).sort((a,b)=>b[1].total-a[1].total);
+  const maxJenis = Math.max(...jenisEntries.map(x=>x[1].total),1);
+  document.getElementById('data-pilah-list').innerHTML = jenisEntries.length === 0
+    ? '<div style="color:var(--text-muted);font-size:13px">Belum ada data</div>'
+    : jenisEntries.map(([nama,{total,warna}])=>`
+    <div class="data-item">
+      <div class="data-item-bar-wrap">
+        <div class="data-item-label">
+          <span>${nama}</span>
+          <span style="font-weight:700;color:${warna}">${fmtNum(total)} kg</span>
+        </div>
+        <div class="data-bar"><div class="data-bar-fill" style="width:${total/maxJenis*100}%;background:${warna}"></div></div>
+      </div>
+    </div>
+  `).join('');
+
+  // Galeri preview
+  const galeri = [...(data.galeri||[])].sort((a,b)=>b.tanggal.localeCompare(a.tanggal)).slice(0,6);
+  document.getElementById('galeri-preview').innerHTML = galeri.length === 0
+    ? '<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:32px">Belum ada foto galeri</div>'
+    : galeri.map(g=>`
+    <div class="galeri-pub-item">
+      <img class="galeri-pub-img" src="${g.url_foto||'https://picsum.photos/seed/'+g.id+'/400/300'}" alt="${g.judul}" loading="lazy" onerror="this.src='https://picsum.photos/seed/default/400/300'">
+      <div class="galeri-pub-overlay">
+        <div class="galeri-pub-info">
+          <div class="pub-title">${g.judul}</div>
+          <div class="pub-date">${fmtDate(g.tanggal)}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+loadAndRender();
+</script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nama Sampah - TPS Kelurahan Wates</title>
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebar-placeholder"></div>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+  <div class="main-content">
+    <div id="topbar-placeholder"></div>
+    <div class="page-content">
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1>Nama Sampah</h1>
+          <p>Kelola daftar nama/item sampah berdasarkan jenisnya</p>
+        </div>
+        <div class="page-header-actions">
+          <button class="btn btn-primary" onclick="openAdd()">+ Tambah Nama</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Daftar Nama Sampah</div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <select id="filter-jenis" class="filter-input" onchange="renderTable()">
+              <option value="">Semua Jenis</option>
+            </select>
+            <div class="search-bar">
+              <span class="search-icon">🔍</span>
+              <input type="text" placeholder="Cari nama sampah..." id="search-input" oninput="renderTable()">
+            </div>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>No</th><th>Kode</th><th>Jenis</th><th>Nama Sampah</th><th>Status</th><th>Aksi</th></tr>
+            </thead>
+            <tbody id="tbl-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-form">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Tambah Nama Sampah</div>
+      <button class="btn-close" onclick="UI.closeModal('modal-form')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id">
+      <div class="form-grid form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Jenis Sampah <span>*</span></label>
+          <select id="inp-jenis" class="form-select"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nama Sampah <span>*</span></label>
+          <input type="text" id="inp-nama" class="form-input" placeholder="Contoh: Botol Plastik">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select id="inp-aktif" class="form-select">
+            <option value="true">Aktif</option>
+            <option value="false">Nonaktif</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="UI.closeModal('modal-form')">Batal</button>
+      <button class="btn btn-primary" onclick="saveData()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/admin.js"></script>
+<script>
+function pageInit() {
+  const data = TPS.get();
+  const jenisFilter = document.getElementById('filter-jenis');
+  const jenisInp = document.getElementById('inp-jenis');
+  const jenisOpts = data.jenis_sampah.filter(j=>j.aktif).map(j=>`<option value="${j.id}">${j.nama}</option>`).join('');
+  jenisFilter.innerHTML += jenisOpts;
+  jenisInp.innerHTML = '<option value="">-- Pilih Jenis --</option>' + jenisOpts;
+  renderTable();
+}
+
+function renderTable() {
+  const data = TPS.get();
+  const q = (document.getElementById('search-input').value||'').toLowerCase();
+  const filterJenis = document.getElementById('filter-jenis').value;
+  const rows = data.nama_sampah.filter(r=> {
+    const matchJ = !filterJenis || r.jenis_id === filterJenis;
+    const matchQ = !q || r.nama.toLowerCase().includes(q) || r.id.toLowerCase().includes(q);
+    return matchJ && matchQ;
+  });
+  const jMap = {};
+  data.jenis_sampah.forEach(j=> jMap[j.id] = j);
+
+  document.getElementById('tbl-body').innerHTML = rows.length === 0
+    ? `<tr><td colspan="6" class="text-center text-muted" style="padding:32px">Belum ada data</td></tr>`
+    : rows.map((r,i)=>{
+      const j = jMap[r.jenis_id];
+      return `<tr>
+        <td class="text-muted">${i+1}</td>
+        <td class="font-mono text-sm">${r.id}</td>
+        <td><span class="color-swatch" style="background:${j?.warna||'#ccc'}"></span>${j?.nama||'-'}</td>
+        <td class="fw-600">${r.nama}</td>
+        <td><span class="badge ${r.aktif?'badge-green':'badge-red'}">${r.aktif?'Aktif':'Nonaktif'}</span></td>
+        <td><div class="td-actions">
+          <button class="btn btn-ghost btn-xs" onclick="editData('${r.id}')">✏️ Edit</button>
+          <button class="btn btn-danger btn-xs" onclick="deleteData('${r.id}')">🗑️</button>
+        </div></td>
+      </tr>`;
+    }).join('');
+}
+
+function openAdd() {
+  document.getElementById('modal-title').textContent = 'Tambah Nama Sampah';
+  document.getElementById('edit-id').value = '';
+  document.getElementById('inp-jenis').value = '';
+  document.getElementById('inp-nama').value = '';
+  document.getElementById('inp-aktif').value = 'true';
+  UI.openModal('modal-form');
+}
+
+function editData(id) {
+  const r = TPS.get().nama_sampah.find(x=>x.id===id);
+  if (!r) return;
+  document.getElementById('modal-title').textContent = 'Edit Nama Sampah';
+  document.getElementById('edit-id').value = r.id;
+  document.getElementById('inp-jenis').value = r.jenis_id;
+  document.getElementById('inp-nama').value = r.nama;
+  document.getElementById('inp-aktif').value = String(r.aktif);
+  UI.openModal('modal-form');
+}
+
+function saveData() {
+  const data = TPS.get();
+  const id = document.getElementById('edit-id').value;
+  const jenisId = document.getElementById('inp-jenis').value;
+  const nama = document.getElementById('inp-nama').value.trim();
+  const aktif = document.getElementById('inp-aktif').value === 'true';
+  if (!jenisId) { UI.toast('Pilih jenis sampah','error'); return; }
+  if (!nama) { UI.toast('Nama wajib diisi','error'); return; }
+
+  if (id) {
+    const idx = data.nama_sampah.findIndex(x=>x.id===id);
+    if (idx>-1) data.nama_sampah[idx] = {...data.nama_sampah[idx], jenis_id: jenisId, nama, aktif};
+    UI.toast('Nama sampah diperbarui');
+  } else {
+    const kode = 'NS' + String(data.nama_sampah.length+1).padStart(3,'0');
+    data.nama_sampah.push({ id: kode, jenis_id: jenisId, nama, aktif });
+    UI.toast('Nama sampah ditambahkan');
+  }
+  TPS.save(); UI.closeModal('modal-form'); renderTable();
+}
+
+function deleteData(id) {
+  UI.confirm('Hapus nama sampah ini?', ()=>{
+    const data = TPS.get();
+    data.nama_sampah = data.nama_sampah.filter(x=>x.id!==id);
+    TPS.save(); renderTable(); UI.toast('Dihapus','info');
+  });
+}
+</script>
+</body>
+</html>
